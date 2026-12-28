@@ -3,529 +3,446 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SAVELY CITY — Neon Edition</title>
+  <title>SAVELY CITY 3D</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
       background: #050814; font-family: system-ui, -apple-system, sans-serif; color: #f8fafc;
     }
-    canvas { display: block; width: 100%; height: 100%; }
-
-    .hud-top {
-      position: fixed; top: 12px; left: 12px; display: flex; flex-direction: column; gap: 8px;
-      pointer-events: none; z-index: 5;
+    #hud {
+      position: fixed; top: 12px; left: 12px; z-index: 10; pointer-events: none;
+      display: flex; flex-direction: column; gap: 8px;
     }
-    .glass {
-      background: rgba(9, 14, 30, 0.88);
-      border: 1px solid rgba(56, 189, 248, 0.28);
+    .panel {
+      background: rgba(9, 14, 30, 0.85); border: 1px solid rgba(56, 189, 248, 0.35);
       border-radius: 14px; padding: 10px 14px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
     }
-    .hero-title { font-weight: 900; font-size: 16px; letter-spacing: 0.4px; color: #fbbf24; }
-    .hero-sub { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
-    .mission-title { font-size: 11px; font-weight: 800; color: #38bdf8; letter-spacing: 1px; }
+    .title { font-weight: 900; color: #fbbf24; font-size: 15px; }
+    .sub { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
 
-    #minimap {
-      position: fixed; top: 12px; right: 12px; width: 116px; height: 116px;
-      border-radius: 18px; border: 1px solid rgba(251, 191, 36, 0.45);
-      background: rgba(5, 8, 20, 0.88); z-index: 5; pointer-events: none;
+    #presets {
+      position: fixed; top: 12px; right: 12px; z-index: 12;
+      display: flex; flex-direction: column; gap: 6px;
     }
+    .pbtn {
+      border: 1px solid rgba(255,255,255,0.2); border-radius: 10px;
+      background: rgba(15, 23, 42, 0.88); color: #e2e8f0;
+      padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .pbtn.active { background: #38bdf8; color: #050814; border-color: #bae6fd; }
 
-    .joy {
-      position: fixed; bottom: 74px; left: 20px; width: 122px; height: 122px;
-      border-radius: 50%; background: rgba(15, 23, 42, 0.65);
-      border: 2px solid rgba(56, 189, 248, 0.35); touch-action: none; z-index: 6;
+    #joy {
+      position: fixed; bottom: 76px; left: 20px; width: 122px; height: 122px;
+      border-radius: 50%; background: rgba(15, 23, 42, 0.55);
+      border: 2px solid rgba(56, 189, 248, 0.4); touch-action: none; z-index: 12;
     }
-    .stick {
+    #stick {
       position: absolute; left: 37px; top: 37px; width: 48px; height: 48px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #fde68a, #f59e0b);
-      box-shadow: 0 0 18px rgba(245, 158, 11, 0.7);
+      border-radius: 50%; background: radial-gradient(circle at 30% 30%, #fef08a, #f59e0b);
     }
 
-    .pad {
-      position: fixed; bottom: 74px; right: 20px;
-      display: grid; grid-template-columns: repeat(2, 74px); gap: 10px;
-      touch-action: none; z-index: 6;
+    #controls {
+      position: fixed; bottom: 76px; right: 20px; z-index: 12;
+      display: grid; grid-template-columns: repeat(2, 74px); gap: 10px; touch-action: none;
     }
     .act {
-      height: 58px; border-radius: 16px;
-      background: rgba(15, 23, 42, 0.86);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: #fff; font-weight: 800; font-size: 13px;
+      height: 56px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(15, 23, 42, 0.86); color: #fff; font-weight: 800; font-size: 12px;
       display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.35);
     }
-    .act:active, .act.on { transform: scale(0.95); border-color: #fbbf24; }
-    .act.car { background: linear-gradient(135deg, #0284c7, #2563eb); }
+    .act.car { background: #0284c7; }
 
-    .chars {
-      position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
-      display: flex; gap: 8px; z-index: 7; max-width: 96vw; overflow-x: auto;
+    #chars {
+      position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 13;
+      display: flex; gap: 8px; max-width: 96vw; overflow-x: auto;
     }
-    .btn {
-      border: 1px solid rgba(255,255,255,0.18); border-radius: 12px;
-      padding: 9px 14px; font-weight: 800; font-size: 13px; white-space: nowrap;
-      background: rgba(15, 23, 42, 0.9); color: #e2e8f0; cursor: pointer;
+    .cbtn {
+      border: 1px solid rgba(255,255,255,0.2); border-radius: 12px;
+      padding: 8px 13px; font-weight: 800; font-size: 12px; white-space: nowrap;
+      background: rgba(15, 23, 42, 0.9); color: #f8fafc; cursor: pointer;
     }
-    .btn.active { background: #f59e0b; color: #090d1a; border-color: #fef08a; }
-    .btn.admin { background: rgba(153, 27, 27, 0.92); border-color: #f87171; color: #fff; }
+    .cbtn.active { background: #fbbf24; color: #090d1a; }
+    .cbtn.admin { background: #991b1b; border-color: #f87171; }
 
-    #toast {
-      position: fixed; top: 140px; left: 50%; transform: translateX(-50%);
-      background: rgba(2, 6, 23, 0.94); border: 1px solid #fbbf24;
-      color: #fde68a; padding: 8px 16px; border-radius: 999px;
-      font-size: 13px; font-weight: 700; opacity: 0; transition: opacity 0.2s;
-      pointer-events: none; z-index: 10; white-space: nowrap;
+    #fallback {
+      display: none; position: fixed; inset: 0; background: #050814; z-index: 30;
+      align-items: center; justify-content: center; padding: 24px; text-align: center;
     }
-    #toast.show { opacity: 1; }
   </style>
 </head>
 <body>
-  <canvas id="world"></canvas>
-  <canvas id="minimap" width="116" height="116"></canvas>
-  <div id="toast"></div>
-
-  <div class="hud-top">
-    <div class="glass">
-      <div class="hero-title" id="heroTitle">Король Илья</div>
-      <div class="hero-sub" id="heroSub">Пешком • Центр • 0 км/ч</div>
+  <div id="hud">
+    <div class="panel">
+      <div class="title" id="heroName">Король Илья</div>
+      <div class="sub" id="statusText">3D • Пешком • 0 км/ч</div>
     </div>
-    <div class="glass">
-      <div class="mission-title">МИССИИ</div>
-      <div class="hero-sub" id="missionSub">Жетоны: 0/8 • Авто: 0/2 • Районы: 1/4</div>
+    <div class="panel">
+      <div class="sub" id="scoreText">Жетоны: 0/6 • Пресет: Неон-ночь</div>
     </div>
   </div>
 
-  <div class="joy" id="joy"><div class="stick" id="stick"></div></div>
+  <div id="presets">
+    <button class="pbtn active" data-preset="neon">Неон-ночь</button>
+    <button class="pbtn" data-preset="sunset">Закат</button>
+    <button class="pbtn" data-preset="chaos">Админ-хаос</button>
+  </div>
 
-  <div class="pad">
-    <div class="act" id="btnBoost">БЕГ</div>
+  <div id="joy"><div id="stick"></div></div>
+
+  <div id="controls">
+    <div class="act" id="btnBoost">ТУРБО</div>
     <div class="act" id="btnJump">ПРЫЖОК</div>
-    <div class="act" id="btnAction">E</div>
+    <div class="act" id="btnTake">ВЗЯТЬ</div>
     <div class="act car" id="btnCar">F АВТО</div>
   </div>
 
-  <div class="chars">
-    <button class="btn active" data-name="Король Илья" data-color="#fbbf24">1. Илья</button>
-    <button class="btn" data-name="Князь Алихан" data-color="#38bdf8">2. Алихан</button>
-    <button class="btn" data-name="Мэр Савелий" data-color="#a855f7">3. Савелий</button>
-    <button class="btn admin" data-name="F2 Админ" data-color="#ef4444">F2 Админ</button>
+  <div id="chars">
+    <button class="cbtn active" data-hero="Король Илья" data-color="0xfbbf24">1. Илья</button>
+    <button class="cbtn" data-hero="Князь Алихан" data-color="0x38bdf8">2. Алихан</button>
+    <button class="cbtn" data-hero="Мэр Савелий" data-color="0xa855f7">3. Савелий</button>
+    <button class="cbtn admin" data-hero="F2 Админ" data-color="0xef4444">F2 Админ</button>
   </div>
 
+  <div id="fallback">
+    <div class="panel" style="max-width:360px;">
+      <div class="title">Нужен интернет для 3D-движка</div>
+      <div class="sub" style="margin-top:8px;">
+        Three.js не загрузился (нет сети или заблокирован CDN). Включи интернет и перезапусти SAVELY CITY.
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
   <script>
-    if (!CanvasRenderingContext2D.prototype.roundRect) {
-      CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) {
-        this.beginPath();
-        this.rect(x, y, w, h);
-      };
+    if (!window.THREE) {
+      document.getElementById('fallback').style.display = 'flex';
+      throw new Error('THREE not loaded');
     }
 
-    const canvas = document.getElementById('world');
-    const ctx = canvas.getContext('2d');
-    const mini = document.getElementById('minimap');
-    const mctx = mini.getContext('2d');
-    const toastEl = document.getElementById('toast');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x060b19);
+    scene.fog = new THREE.FogExp2(0x060b19, 0.0085);
 
-    const CHARS = {
-      'Король Илья': '#fbbf24',
-      'Князь Алихан': '#38bdf8',
-      'Мэр Савелий': '#a855f7',
-      'F2 Админ': '#ef4444'
-    };
+    const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.5, 450);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
+    renderer.shadowMap.enabled = true;
+    document.body.appendChild(renderer.domElement);
 
-    const dropZones = [
-      { x: 560, y: 560, r: 72, label: 'Зона доставки #1', done: false },
-      { x: -560, y: 560, r: 72, label: 'Зона доставки #2', done: false }
-    ];
+    // Свет
+    const hemi = new THREE.HemisphereLight(0x7dd3fc, 0x0f172a, 1.1);
+    scene.add(hemi);
+    const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.4);
+    dirLight.position.set(60, 110, 50);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.set(1024, 1024);
+    scene.add(dirLight);
 
-    const state = {
-      hero: 'Король Илья',
-      color: '#fbbf24',
-      x: 0, y: 0, vx: 0, vy: 0, angle: 0,
-      z: 0, vz: 0,
-      inCar: false, boost: false,
-      tokens: 0, carsDelivered: 0,
-      buildings: [], pickups: [], traffic: [], sparks: [],
-      visited: new Set(['Центр'])
-    };
+    // Дороги и город
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(420, 420),
+      new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.85 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
 
-    function toast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.remove('show');
-      void toastEl.offsetWidth;
-      toastEl.classList.add('show');
-      clearTimeout(toast._t);
-      toast._t = setTimeout(() => toastEl.classList.remove('show'), 1500);
-    }
+    const grid = new THREE.GridHelper(420, 28, 0x38bdf8, 0x1e293b);
+    grid.position.y = 0.08;
+    scene.add(grid);
 
-    function resize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = innerWidth * dpr;
-      canvas.height = innerHeight * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    addEventListener('resize', resize);
-    resize();
+    const colliders = [];
+    const neonColors = [0x38bdf8, 0xf472b6, 0xfbbf24, 0x34d399];
+    for (let gx = -6; gx <= 6; gx++) {
+      for (let gz = -6; gz <= 6; gz++) {
+        if (Math.abs(gx) <= 1 && Math.abs(gz) <= 1) continue;
+        const h = 16 + ((Math.abs(gx * 19 + gz * 31)) % 46);
+        const w = 18, d = 18;
+        const x = gx * 32, z = gz * 32;
 
-    const palettes = ['#131c36', '#172242', '#1b1938', '#0f2537'];
-    const neons = ['#38bdf8', '#f472b6', '#fbbf24', '#34d399'];
-    for (let gx = -5; gx <= 5; gx++) {
-      for (let gy = -5; gy <= 5; gy++) {
-        if (Math.abs(gx) <= 1 && Math.abs(gy) <= 1) continue;
-        const h = 42 + ((Math.abs(gx * 37 + gy * 17)) % 78);
-        const rows = 2 + ((Math.abs(gx * 13 + gy * 7)) % 3);
-        const cols = 2 + ((Math.abs(gx * 5 + gy * 11)) % 3);
-        state.buildings.push({
-          x: gx * 280 - 75,
-          y: gy * 280 - 75,
-          w: 150, d: 150, h,
-          wall: palettes[Math.abs(gx + gy) % palettes.length],
-          neon: neons[Math.abs(gx * 3 + gy) % neons.length],
-          rows, cols
+        const mat = new THREE.MeshStandardMaterial({
+          color: 0x1e293b,
+          roughness: 0.6,
+          metalness: 0.2
         });
+        const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+        b.position.set(x, h / 2, z);
+        b.castShadow = true;
+        b.receiveShadow = true;
+        scene.add(b);
+
+        const edge = new THREE.LineSegments(
+          new THREE.EdgesGeometry(b.geometry),
+          new THREE.LineBasicMaterial({ color: neonColors[Math.abs(gx + gz) % neonColors.length] })
+        );
+        edge.position.copy(b.position);
+        scene.add(edge);
+
+        colliders.push({ x, z, r: 11.5 });
       }
     }
 
-    for (let i = 0; i < 8; i++) {
-      const ang = (i / 8) * Math.PI * 2;
-      state.pickups.push({
-        x: Math.cos(ang) * 620,
-        y: Math.sin(ang) * 620,
-        taken: false
-      });
+    // 3D-персонаж
+    function createCharacter(colorHex) {
+      const root = new THREE.Group();
+      const matBody = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.4 });
+      const matDark = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.7 });
+
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.8, 0.8), matBody);
+      torso.position.y = 2.1;
+      torso.castShadow = true;
+      root.add(torso);
+
+      const head = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.05, 1.05), new THREE.MeshStandardMaterial({ color: 0xfde68a }));
+      head.position.y = 3.65;
+      head.castShadow = true;
+      root.add(head);
+
+      const armL = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.5, 0.42), matDark);
+      armL.position.set(-0.95, 2.15, 0);
+      const armR = armL.clone();
+      armR.position.x = 0.95;
+      root.add(armL, armR);
+
+      const legL = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.3, 0.55), matDark);
+      legL.position.set(-0.35, 0.65, 0);
+      const legR = legL.clone();
+      legR.position.x = 0.35;
+      root.add(legL, legR);
+
+      root.userData = { torso, armL, armR, legL, legR };
+      return root;
     }
 
-    for (let i = 0; i < 10; i++) {
-      const horizontal = i % 2 === 0;
-      const lane = ((i % 5) - 2) * 280;
-      state.traffic.push({
-        x: horizontal ? -1100 + i * 220 : lane,
-        y: horizontal ? lane : -1100 + i * 220,
-        horizontal,
-        dir: i % 4 < 2 ? 1 : -1,
-        speed: 2.2 + (i % 3) * 0.7,
-        color: i % 3 === 0 ? '#f43f5e' : i % 3 === 1 ? '#22d3ee' : '#facc15'
-      });
+    // 3D-авто
+    function createCar(colorHex) {
+      const car = new THREE.Group();
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(3.2, 1.2, 6.2),
+        new THREE.MeshStandardMaterial({ color: colorHex, metalness: 0.5, roughness: 0.25 })
+      );
+      body.position.y = 1.0;
+      body.castShadow = true;
+      car.add(body);
+
+      const cabin = new THREE.Mesh(
+        new THREE.BoxGeometry(2.5, 0.95, 3.0),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.8, roughness: 0.15 })
+      );
+      cabin.position.set(0, 1.95, -0.3);
+      car.add(cabin);
+
+      const wheelGeo = new THREE.CylinderGeometry(0.65, 0.65, 0.5, 12);
+      wheelGeo.rotateZ(Math.PI / 2);
+      const wheelMat = new THREE.MeshStandardMaterial({ color: 0x020617 });
+      for (const [wx, wz] of [[-1.7, 2.0], [1.7, 2.0], [-1.7, -2.0], [1.7, -2.0]]) {
+        const w = new THREE.Mesh(wheelGeo, wheelMat);
+        w.position.set(wx, 0.65, wz);
+        car.add(w);
+      }
+      return car;
     }
 
-    document.querySelectorAll('.chars .btn').forEach(btn => {
+    let heroName = 'Король Илья';
+    let heroColor = 0xfbbf24;
+    let player = createCharacter(heroColor);
+    scene.add(player);
+
+    let carMesh = createCar(heroColor);
+    carMesh.visible = false;
+    scene.add(carMesh);
+
+    // Жетоны
+    const tokens = [];
+    for (let i = 0; i < 6; i++) {
+      const ang = (i / 6) * Math.PI * 2;
+      const m = new THREE.Mesh(
+        new THREE.OctahedronGeometry(1.6, 0),
+        new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xd97706, emissiveIntensity: 0.6 })
+      );
+      m.position.set(Math.cos(ang) * 58, 2.2, Math.sin(ang) * 58);
+      m.userData.taken = false;
+      scene.add(m);
+      tokens.push(m);
+    }
+
+    // Состояние
+    const state = {
+      x: 0, z: 0, y: 0, vy: 0,
+      vx: 0, vz: 0, yaw: 0,
+      inCar: false, boost: false,
+      preset: 'neon', collected: 0, walkT: 0
+    };
+
+    // Пресеты жизни
+    const presets = {
+      neon:  { bg: 0x060b19, fog: 0x060b19, light: 0xfffbeb, speed: 1.0, jump: 0.45, label: 'Неон-ночь' },
+      sunset:{ bg: 0x2a1228, fog: 0x2a1228, light: 0xfb923c, speed: 1.0, jump: 0.45, label: 'Закат' },
+      chaos: { bg: 0x180614, fog: 0x180614, light: 0xf87171, speed: 1.75, jump: 0.85, label: 'Админ-хаос' }
+    };
+
+    function applyPreset(key) {
+      const p = presets[key];
+      state.preset = key;
+      scene.background.setHex(p.bg);
+      scene.fog.color.setHex(p.fog);
+      dirLight.color.setHex(p.light);
+      document.querySelectorAll('.pbtn').forEach(b => b.classList.toggle('active', b.dataset.preset === key));
+    }
+    document.querySelectorAll('.pbtn').forEach(btn => btn.addEventListener('click', () => applyPreset(btn.dataset.preset)));
+
+    // Смена героев
+    document.querySelectorAll('.cbtn').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.chars .btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.cbtn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        state.hero = btn.dataset.name;
-        state.color = CHARS[state.hero] || '#fbbf24';
-        document.getElementById('heroTitle').textContent = state.hero;
-        toast('Выбран: ' + state.hero);
+        heroName = btn.dataset.hero;
+        heroColor = Number(btn.dataset.color);
+        document.getElementById('heroName').textContent = heroName;
+
+        const pos = player.position.clone();
+        scene.remove(player);
+        player = createCharacter(heroColor);
+        player.position.copy(pos);
+        player.visible = !state.inCar;
+        scene.add(player);
+
+        const cpos = carMesh.position.clone();
+        const crot = carMesh.rotation.y;
+        const cvis = carMesh.visible;
+        scene.remove(carMesh);
+        carMesh = createCar(heroColor);
+        carMesh.position.copy(cpos);
+        carMesh.rotation.y = crot;
+        carMesh.visible = cvis;
+        scene.add(carMesh);
       });
     });
 
+    // Джойстик
     const joy = document.getElementById('joy');
     const stick = document.getElementById('stick');
     let joyId = null;
-    function setStick(clientX, clientY) {
+    function moveStick(cx, cy) {
       const r = joy.getBoundingClientRect();
-      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-      let dx = clientX - cx, dy = clientY - cy;
-      const max = 38, dist = Math.hypot(dx, dy);
-      if (dist > max) { dx = dx / dist * max; dy = dy / dist * max; }
+      let dx = cx - (r.left + r.width / 2);
+      let dy = cy - (r.top + r.height / 2);
+      const max = 38, d = Math.hypot(dx, dy);
+      if (d > max) { dx = dx / d * max; dy = dy / d * max; }
       stick.style.transform = `translate(${dx}px, ${dy}px)`;
       state.vx = dx / max;
-      state.vy = dy / max;
+      state.vz = dy / max;
     }
-    joy.addEventListener('touchstart', e => {
-      e.preventDefault();
-      const t = e.changedTouches[0];
-      joyId = t.identifier;
-      setStick(t.clientX, t.clientY);
-    }, { passive: false });
-    joy.addEventListener('touchmove', e => {
-      e.preventDefault();
-      for (const t of e.changedTouches) if (t.identifier === joyId) setStick(t.clientX, t.clientY);
-    }, { passive: false });
-    const releaseJoy = () => {
-      joyId = null; stick.style.transform = 'translate(0,0)'; state.vx = 0; state.vy = 0;
-    };
-    joy.addEventListener('touchend', releaseJoy);
-    joy.addEventListener('touchcancel', releaseJoy);
+    joy.addEventListener('touchstart', e => { e.preventDefault(); const t = e.changedTouches[0]; joyId = t.identifier; moveStick(t.clientX, t.clientY); }, { passive: false });
+    joy.addEventListener('touchmove', e => { e.preventDefault(); for (const t of e.changedTouches) if (t.identifier === joyId) moveStick(t.clientX, t.clientY); }, { passive: false });
+    const resetJoy = () => { joyId = null; stick.style.transform = 'translate(0,0)'; state.vx = 0; state.vz = 0; };
+    joy.addEventListener('touchend', resetJoy);
+    joy.addEventListener('touchcancel', resetJoy);
 
-    const boostBtn = document.getElementById('btnBoost');
-    boostBtn.addEventListener('touchstart', e => { e.preventDefault(); state.boost = true; boostBtn.classList.add('on'); }, { passive: false });
-    boostBtn.addEventListener('touchend', () => { state.boost = false; boostBtn.classList.remove('on'); });
+    const btnBoost = document.getElementById('btnBoost');
+    btnBoost.addEventListener('touchstart', e => { e.preventDefault(); state.boost = true; }, { passive: false });
+    btnBoost.addEventListener('touchend', () => state.boost = false);
 
     document.getElementById('btnJump').addEventListener('click', () => {
-      if (state.z === 0) { state.vz = 7.5; toast('Прыжок!'); }
+      if (state.y <= 0.01) state.vy = presets[state.preset].jump;
     });
 
     document.getElementById('btnCar').addEventListener('click', () => {
       state.inCar = !state.inCar;
-      toast(state.inCar ? 'За рулём! Доставь авто в зелёную зону' : 'Вышел из авто');
+      player.visible = !state.inCar;
+      carMesh.visible = state.inCar;
+      carMesh.position.set(state.x, 0, state.z);
     });
 
-    document.getElementById('btnAction').addEventListener('click', () => {
-      let nearest = null, best = 95;
-      for (const p of state.pickups) {
-        if (p.taken) continue;
-        const d = Math.hypot(p.x - state.x, p.y - state.y);
-        if (d < best) { best = d; nearest = p; }
-      }
-      if (nearest) {
-        nearest.taken = true;
-        state.tokens++;
-        for (let i = 0; i < 16; i++) {
-          const a = (i / 16) * Math.PI * 2;
-          state.sparks.push({ x: nearest.x, y: nearest.y, vx: Math.cos(a)*4, vy: Math.sin(a)*4, life: 28, c: '#fbbf24' });
+    document.getElementById('btnTake').addEventListener('click', () => {
+      for (const t of tokens) {
+        if (!t.userData.taken && Math.hypot(t.position.x - state.x, t.position.z - state.z) < 12) {
+          t.userData.taken = true;
+          t.visible = false;
+          state.collected++;
         }
-        toast(`Жетон собран! (${state.tokens}/8)`);
-      } else {
-        toast('Подъедь ближе к золотому жетону');
       }
     });
 
-    function resolveBuildingCollision(radius) {
-      for (const b of state.buildings) {
-        const closestX = Math.max(b.x, Math.min(state.x, b.x + b.w));
-        const closestY = Math.max(b.y, Math.min(state.y, b.y + b.d));
-        const dx = state.x - closestX;
-        const dy = state.y - closestY;
-        const distSq = dx * dx + dy * dy;
-        if (distSq < radius * radius) {
-          const dist = Math.sqrt(distSq) || 0.001;
-          const overlap = radius - dist;
-          state.x += (dx / dist) * overlap;
-          state.y += (dy / dist) * overlap;
+    function resolveCollisions(radius) {
+      for (const c of colliders) {
+        const dx = state.x - c.x, dz = state.z - c.z;
+        const dist = Math.hypot(dx, dz);
+        const minD = c.r + radius;
+        if (dist < minD && dist > 0.0001) {
+          state.x = c.x + (dx / dist) * minD;
+          state.z = c.z + (dz / dist) * minD;
         }
       }
+      state.x = Math.max(-195, Math.min(195, state.x));
+      state.z = Math.max(-195, Math.min(195, state.z));
     }
 
-    function getDistrict(x, y) {
-      if (Math.hypot(x, y) < 380) return 'Центр';
-      if (x >= 0 && y < 0) return 'Неон-Сити';
-      if (x < 0 && y < 0) return 'Порт';
-      return 'Даунтаун';
-    }
+    addEventListener('resize', () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
 
-    function update() {
-      const mag = Math.hypot(state.vx, state.vy);
-      const baseSpeed = state.inCar ? 7.8 : 3.6;
-      const speed = baseSpeed * (state.boost ? 1.65 : 1);
+    function animate() {
+      requestAnimationFrame(animate);
+      const p = presets[state.preset];
+      const mag = Math.hypot(state.vx, state.vz);
+      const speed = (state.inCar ? 1.15 : 0.55) * (state.boost ? 1.65 : 1) * p.speed;
 
       if (mag > 0.08) {
-        state.angle = Math.atan2(state.vy, state.vx);
+        state.yaw = Math.atan2(state.vx, state.vz);
         state.x += state.vx * speed;
-        state.y += state.vy * speed;
-        state.x = Math.max(-1420, Math.min(1420, state.x));
-        state.y = Math.max(-1420, Math.min(1420, state.y));
-        resolveBuildingCollision(state.inCar ? 24 : 15);
+        state.z += state.vz * speed;
+        resolveCollisions(state.inCar ? 3.5 : 1.5);
+        state.walkT += 0.22 * speed;
+      }
 
-        if (state.inCar && state.boost && Math.random() < 0.5) {
-          state.sparks.push({
-            x: state.x - Math.cos(state.angle) * 24,
-            y: state.y - Math.sin(state.angle) * 24,
-            vx: (Math.random() - 0.5) * 2,
-            vy: (Math.random() - 0.5) * 2,
-            life: 16, c: '#38bdf8'
-          });
-        }
+      if (state.y > 0 || state.vy > 0) {
+        state.y += state.vy;
+        state.vy -= 0.032;
+        if (state.y <= 0) { state.y = 0; state.vy = 0; }
       }
 
       if (state.inCar) {
-        for (const dz of dropZones) {
-          if (!dz.done && Math.hypot(state.x - dz.x, state.y - dz.y) < dz.r) {
-            dz.done = true;
-            state.carsDelivered++;
-            toast(`${dz.label} выполнена! (${state.carsDelivered}/2)`);
-          }
-        }
-      }
-
-      if (state.z > 0 || state.vz > 0) {
-        state.z += state.vz;
-        state.vz -= 0.45;
-        if (state.z <= 0) { state.z = 0; state.vz = 0; }
-      }
-
-      for (const tr of state.traffic) {
-        if (tr.horizontal) {
-          tr.x += tr.dir * tr.speed;
-          if (tr.x > 1400) tr.x = -1400;
-          if (tr.x < -1400) tr.x = 1400;
-        } else {
-          tr.y += tr.dir * tr.speed;
-          if (tr.y > 1400) tr.y = -1400;
-          if (tr.y < -1400) tr.y = 1400;
-        }
-      }
-
-      for (const sp of state.sparks) {
-        sp.x += sp.vx; sp.y += sp.vy; sp.life--;
-      }
-      state.sparks = state.sparks.filter(s => s.life > 0);
-
-      const district = getDistrict(state.x, state.y);
-      state.visited.add(district);
-
-      const kmh = Math.round(mag * speed * 14);
-      document.getElementById('heroSub').textContent =
-        `${state.inCar ? 'В авто' : 'Пешком'} • ${district} • ${kmh} км/ч`;
-      document.getElementById('missionSub').textContent =
-        `Жетоны: ${state.tokens}/8 • Авто: ${state.carsDelivered}/2 • Районы: ${state.visited.size}/4`;
-    }
-
-    function draw() {
-      const w = innerWidth, h = innerHeight;
-      ctx.fillStyle = '#060a17';
-      ctx.fillRect(0, 0, w, h);
-
-      ctx.save();
-      ctx.translate(w / 2 - state.x, h / 2 - state.y);
-
-      ctx.fillStyle = '#0c1326';
-      ctx.fillRect(-1500, -1500, 3000, 3000);
-
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
-      ctx.lineWidth = 2;
-      for (let g = -1400; g <= 1400; g += 280) {
-        ctx.beginPath(); ctx.moveTo(g, -1500); ctx.lineTo(g, 1500); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(-1500, g); ctx.lineTo(1500, g); ctx.stroke();
-      }
-
-      // Зоны доставки авто
-      for (const dz of dropZones) {
-        ctx.save();
-        ctx.strokeStyle = dz.done ? 'rgba(148, 163, 184, 0.45)' : '#22c55e';
-        ctx.fillStyle = dz.done ? 'rgba(148, 163, 184, 0.08)' : 'rgba(34, 197, 94, 0.16)';
-        ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(dz.x, dz.y, dz.r, 0, Math.PI * 2);
-        ctx.fill(); ctx.stroke();
-        ctx.restore();
-      }
-
-      // Жетоны
-      const pulse = 1 + Math.sin(performance.now() * 0.006) * 0.18;
-      for (const p of state.pickups) {
-        if (p.taken) continue;
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.scale(pulse, pulse);
-        ctx.fillStyle = 'rgba(251, 191, 36, 0.25)';
-        ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#fbbf24';
-        ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-      }
-
-      // Трафик
-      for (const tr of state.traffic) {
-        if (Math.abs(tr.x - state.x) > w * 0.7 || Math.abs(tr.y - state.y) > h * 0.7) continue;
-        ctx.save();
-        ctx.translate(tr.x, tr.y);
-        if (!tr.horizontal) ctx.rotate(Math.PI / 2);
-        ctx.fillStyle = 'rgba(0,0,0,0.45)';
-        ctx.fillRect(-20, -8, 44, 22);
-        ctx.fillStyle = tr.color;
-        ctx.roundRect(-22, -11, 44, 22, 6);
-        ctx.fill();
-        ctx.fillStyle = '#fef9c3';
-        ctx.fillRect(16, -8, 6, 5); ctx.fillRect(16, 3, 6, 5);
-        ctx.restore();
-      }
-
-      // Игрок / авто
-      ctx.save();
-      ctx.translate(state.x, state.y - state.z);
-      ctx.rotate(state.angle);
-      if (state.inCar) {
-        ctx.fillStyle = state.color;
-        ctx.roundRect(-28, -14, 56, 28, 8);
-        ctx.fill();
-        ctx.fillStyle = '#0f172a';
-        ctx.fillRect(-10, -10, 22, 20);
-        ctx.fillStyle = '#fff';
-        ctx.fillRect(22, -10, 6, 6); ctx.fillRect(22, 4, 6, 6);
+        carMesh.position.set(state.x, state.y, state.z);
+        carMesh.rotation.y = state.yaw;
       } else {
-        ctx.fillStyle = 'rgba(0,0,0,0.4)';
-        ctx.beginPath(); ctx.arc(0, state.z + 4, 15, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = state.color;
-        ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#090d1a';
-        ctx.beginPath(); ctx.arc(6, 0, 5, 0, Math.PI * 2); ctx.fill();
+        player.position.set(state.x, state.y, state.z);
+        player.rotation.y = state.yaw;
+        const { armL, armR, legL, legR } = player.userData;
+        const swing = mag > 0.08 ? Math.sin(state.walkT) * 0.65 : 0;
+        armL.rotation.x = swing; armR.rotation.x = -swing;
+        legL.rotation.x = -swing; legR.rotation.x = swing;
       }
-      ctx.restore();
 
-      // Здания с отсечением за экраном
-      for (const b of state.buildings) {
-        if (Math.abs(b.x + b.w / 2 - state.x) > w * 0.75 + 140 ||
-            Math.abs(b.y + b.d / 2 - state.y) > h * 0.75 + 140) continue;
-
-        const dx = (b.x + b.w / 2 - state.x) * 0.08;
-        const dy = (b.y + b.d / 2 - state.y) * 0.08;
-        const rx = b.x + dx * (b.h / 45);
-        const ry = b.y + dy * (b.h / 45);
-
-        ctx.fillStyle = 'rgba(2, 6, 23, 0.65)';
-        ctx.fillRect(b.x + 14, b.y + 16, b.w, b.d);
-
-        ctx.fillStyle = b.wall;
-        ctx.beginPath();
-        ctx.moveTo(b.x, b.y + b.d); ctx.lineTo(rx, ry + b.d);
-        ctx.lineTo(rx + b.w, ry + b.d); ctx.lineTo(b.x + b.w, b.y + b.d);
-        ctx.closePath(); ctx.fill();
-
-        ctx.fillStyle = '#1e293b';
-        ctx.fillRect(rx, ry, b.w, b.d);
-        ctx.strokeStyle = b.neon;
-        ctx.lineWidth = 2;
-        ctx.strokeRect(rx, ry, b.w, b.d);
-
-        ctx.fillStyle = 'rgba(254, 240, 138, 0.55)';
-        const stepY = (b.d - 32) / b.rows;
-        const stepX = (b.w - 32) / b.cols;
-        for (let r = 0; r < b.rows; r++) {
-          for (let c = 0; c < b.cols; c++) {
-            ctx.fillRect(rx + 18 + c * stepX, ry + 18 + r * stepY, 10, 6);
-          }
+      for (const t of tokens) {
+        if (!t.userData.taken) {
+          t.rotation.y += 0.03;
+          t.position.y = 2.2 + Math.sin(performance.now() * 0.004 + t.position.x) * 0.4;
         }
       }
 
-      for (const sp of state.sparks) {
-        ctx.fillStyle = sp.c;
-        ctx.globalAlpha = Math.max(0, sp.life / 28);
-        ctx.fillRect(sp.x - 3, sp.y - 3, 6, 6);
-      }
-      ctx.globalAlpha = 1;
-      ctx.restore();
+      const camDist = state.inCar ? 18 : 13;
+      const targetCam = new THREE.Vector3(
+        state.x - Math.sin(state.yaw) * camDist,
+        state.y + (state.inCar ? 9.5 : 7.5),
+        state.z - Math.cos(state.yaw) * camDist
+      );
+      camera.position.lerp(targetCam, 0.12);
+      camera.lookAt(state.x, state.y + 2.2, state.z);
 
-      // Мини-карта
-      mctx.clearRect(0, 0, 116, 116);
-      mctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
-      mctx.fillRect(0, 0, 116, 116);
-      const scale = 116 / 2800;
+      const kmh = Math.round(mag * speed * 58);
+      document.getElementById('statusText').textContent =
+        `3D • ${state.inCar ? 'В авто' : 'Пешком'} • ${kmh} км/ч`;
+      document.getElementById('scoreText').textContent =
+        `Жетоны: ${state.collected}/6 • Пресет: ${p.label}`;
 
-      mctx.fillStyle = '#334155';
-      for (const b of state.buildings) {
-        mctx.fillRect(58 + b.x * scale, 58 + b.y * scale, b.w * scale, b.d * scale);
-      }
-      mctx.fillStyle = '#22c55e';
-      for (const dz of dropZones) {
-        if (!dz.done) mctx.fillRect(55 + dz.x * scale, 55 + dz.y * scale, 6, 6);
-      }
-      mctx.fillStyle = '#fbbf24';
-      for (const p of state.pickups) {
-        if (!p.taken) mctx.fillRect(56 + p.x * scale, 56 + p.y * scale, 4, 4);
-      }
-      mctx.fillStyle = state.color;
-      mctx.beginPath();
-      mctx.arc(58 + state.x * scale, 58 + state.y * scale, 4, 0, Math.PI * 2);
-      mctx.fill();
+      renderer.render(scene, camera);
     }
-
-    (function loop() {
-      update();
-      draw();
-      requestAnimationFrame(loop);
-    })();
+    animate();
   </script>
 </body>
 </html>
