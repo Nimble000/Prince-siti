@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build SAVELY CITY APK (San Andreas Edition)
 
 on:
   push:
@@ -19,7 +19,7 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Accept Android SDK licenses and install SDK 34
+      - name: Install Android SDK 34
         run: |
           set -e
           SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
@@ -55,7 +55,7 @@ jobs:
             "platforms;android-34" \
             "build-tools;34.0.0"
 
-      - name: Prepare Android WebView project
+      - name: Prepare SAVELY CITY Android project
         run: |
           set -e
           SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
@@ -64,204 +64,14 @@ jobs:
           mkdir -p android/app/src/main/java/com/savelycity
           mkdir -p android/app/src/main/res/values
 
-          if [ -f index.html ]; then
-            cp index.html android/app/src/main/assets/www/repo_index.html
-          fi
+          test -f index.html
+          cp index.html android/app/src/main/assets/www/index.html
+
           for dir in CSS css JS js img images audio sounds assets; do
             if [ -d "$dir" ]; then
               cp -r "$dir" android/app/src/main/assets/www/
             fi
           done
-
-          cat << 'EOF' > android/app/src/main/assets/www/index.html
-          <!DOCTYPE html>
-          <html lang="ru">
-          <head>
-            <meta charset="UTF-8" />
-            <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-            <title>SAVELY CITY</title>
-            <style>
-              * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
-              html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #090d1a; font-family: system-ui, sans-serif; color: #fff; }
-              canvas { display: block; width: 100%; height: 100%; }
-              .hud-top { position: fixed; top: 14px; left: 14px; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
-              .card { background: rgba(12, 18, 34, 0.78); border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 10px 14px; backdrop-filter: blur(6px); }
-              .title { font-weight: 800; font-size: 16px; color: #ffd166; }
-              .sub { font-size: 12px; opacity: 0.85; margin-top: 2px; }
-              .chars { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; }
-              .btn { border: none; border-radius: 12px; padding: 10px 16px; font-weight: 700; font-size: 14px; cursor: pointer; background: #1e293b; color: #fff; border: 1px solid rgba(255,255,255,0.16); }
-              .btn.active { background: #f59e0b; color: #111827; border-color: #fde68a; }
-              .btn.admin { background: #7f1d1d; border-color: #f87171; }
-              .joy { position: fixed; bottom: 24px; left: 24px; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,0.08); border: 2px solid rgba(255,255,255,0.2); touch-action: none; }
-              .stick { position: absolute; left: 36px; top: 36px; width: 48px; height: 48px; border-radius: 50%; background: #fbbf24; }
-              .actions { position: fixed; bottom: 24px; right: 24px; display: grid; grid-template-columns: repeat(2, 76px); gap: 10px; touch-action: none; }
-              .act { height: 64px; border-radius: 16px; background: rgba(15,23,42,0.85); border: 1px solid rgba(255,255,255,0.22); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; }
-              .act.car { background: #0284c7; }
-              #splash { position: fixed; inset: 0; background: radial-gradient(circle at top, #1d3557, #090d1a); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; z-index: 20; transition: opacity 0.4s ease; }
-              #splash.hide { opacity: 0; pointer-events: none; }
-              .bar { width: 240px; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.15); overflow: hidden; }
-              .fill { height: 100%; width: 0%; background: linear-gradient(90deg, #fbbf24, #38bdf8); transition: width 0.2s; }
-            </style>
-          </head>
-          <body>
-            <div id="splash">
-              <div style="font-size:28px;font-weight:900;letter-spacing:1px;color:#fbbf24;">SAVELY CITY</div>
-              <div id="loadText" style="font-size:13px;opacity:.85;">Загрузка города...</div>
-              <div class="bar"><div id="fill" class="fill"></div></div>
-            </div>
-
-            <canvas id="game"></canvas>
-
-            <div class="hud-top">
-              <div class="card">
-                <div class="title" id="heroLabel">Король Илья</div>
-                <div class="sub" id="modeLabel">Пешком • Район: Центр</div>
-              </div>
-              <div class="card">
-                <div style="font-weight:700;color:#60a5fa;margin-bottom:4px;">МИССИИ</div>
-                <div class="sub" id="missionText">Жетоны: 0 / 8 • Авто: 0 / 2</div>
-              </div>
-            </div>
-
-            <div class="joy" id="joy"><div class="stick" id="stick"></div></div>
-
-            <div class="actions">
-              <div class="act" id="btnBoost">БЕГ</div>
-              <div class="act" id="btnJump">ПРЫЖОК</div>
-              <div class="act" id="btnAction">E</div>
-              <div class="act car" id="btnCar">F АВТО</div>
-            </div>
-
-            <div class="chars">
-              <button class="btn active" data-char="Илья" data-title="Король Илья">1. Илья</button>
-              <button class="btn" data-char="Алихан" data-title="Князь Алихан">2. Алихан</button>
-              <button class="btn" data-char="Савелий" data-title="Мэр Савелий">3. Савелий</button>
-              <button class="btn admin" data-char="Админ" data-title="F2 Админ">F2 Админ</button>
-            </div>
-
-            <script>
-              const canvas = document.getElementById('game');
-              const ctx = canvas.getContext('2d');
-              const state = {
-                char: 'Илья',
-                title: 'Король Илья',
-                x: 0, y: 0, vx: 0, vy: 0,
-                boost: false, inCar: false, tokens: 0,
-                buildings: [], lamps: []
-              };
-
-              function resize() {
-                canvas.width = window.innerWidth * devicePixelRatio;
-                canvas.height = window.innerHeight * devicePixelRatio;
-                ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-              }
-              window.addEventListener('resize', resize);
-              resize();
-
-              for (let i = 0; i < 36; i++) {
-                const gx = (i % 6 - 2.5) * 260;
-                const gy = (Math.floor(i / 6) - 2.5) * 260;
-                state.buildings.push({ x: gx, y: gy, w: 120 + (i % 3) * 25, h: 120 + ((i * 7) % 30), c: ['#1e293b','#273549','#1b263b'][i % 3] });
-              }
-
-              document.querySelectorAll('.chars .btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                  document.querySelectorAll('.chars .btn').forEach(b => b.classList.remove('active'));
-                  btn.classList.add('active');
-                  state.char = btn.dataset.char;
-                  state.title = btn.dataset.title;
-                  document.getElementById('heroLabel').textContent = state.title;
-                });
-              });
-
-              const joy = document.getElementById('joy');
-              const stick = document.getElementById('stick');
-              let joyActive = false;
-              function updateJoy(touch) {
-                const r = joy.getBoundingClientRect();
-                const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-                let dx = touch.clientX - cx, dy = touch.clientY - cy;
-                const max = 38, dist = Math.hypot(dx, dy);
-                if (dist > max) { dx = dx / dist * max; dy = dy / dist * max; }
-                stick.style.transform = `translate(${dx}px, ${dy}px)`;
-                state.vx = dx / max;
-                state.vy = dy / max;
-              }
-              joy.addEventListener('touchstart', e => { e.preventDefault(); joyActive = true; updateJoy(e.touches[0]); }, { passive: false });
-              joy.addEventListener('touchmove', e => { e.preventDefault(); if (joyActive) updateJoy(e.touches[0]); }, { passive: false });
-              const resetJoy = () => { joyActive = false; stick.style.transform = 'translate(0px,0px)'; state.vx = 0; state.vy = 0; };
-              joy.addEventListener('touchend', resetJoy);
-              joy.addEventListener('touchcancel', resetJoy);
-
-              document.getElementById('btnBoost').addEventListener('touchstart', () => state.boost = true);
-              document.getElementById('btnBoost').addEventListener('touchend', () => state.boost = false);
-              document.getElementById('btnCar').addEventListener('click', () => {
-                state.inCar = !state.inCar;
-                document.getElementById('modeLabel').textContent = (state.inCar ? 'В авто' : 'Пешком') + ' • Район: Центр';
-              });
-              document.getElementById('btnAction').addEventListener('click', () => {
-                state.tokens = (state.tokens + 1) % 9;
-                document.getElementById('missionText').textContent = `Жетоны: ${state.tokens} / 8 • Авто: ${state.inCar ? 1 : 0} / 2`;
-              });
-
-              let p = 0;
-              const fill = document.getElementById('fill');
-              const splash = document.getElementById('splash');
-              const loader = setInterval(() => {
-                p += 20;
-                fill.style.width = p + '%';
-                if (p >= 100) {
-                  clearInterval(loader);
-                  splash.classList.add('hide');
-                }
-              }, 220);
-
-              function loop() {
-                const speed = (state.inCar ? 7.5 : 3.6) * (state.boost ? 1.65 : 1);
-                state.x += state.vx * speed;
-                state.y += state.vy * speed;
-
-                const w = window.innerWidth, h = window.innerHeight;
-                const grad = ctx.createLinearGradient(0, 0, 0, h);
-                grad.addColorStop(0, '#0f172a');
-                grad.addColorStop(1, '#090d1a');
-                ctx.fillStyle = grad;
-                ctx.fillRect(0, 0, w, h);
-
-                ctx.save();
-                ctx.translate(w / 2 - state.x, h / 2 - state.y);
-
-                ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
-                ctx.lineWidth = 2;
-                for (let gx = -1200; gx <= 1200; gx += 130) {
-                  ctx.beginPath(); ctx.moveTo(gx, -1200); ctx.lineTo(gx, 1200); ctx.stroke();
-                }
-                for (let gy = -1200; gy <= 1200; gy += 130) {
-                  ctx.beginPath(); ctx.moveTo(-1200, gy); ctx.lineTo(1200, gy); ctx.stroke();
-                }
-
-                for (const b of state.buildings) {
-                  ctx.fillStyle = '#020617';
-                  ctx.fillRect(b.x + 10, b.y + 12, b.w, b.h);
-                  ctx.fillStyle = b.c;
-                  ctx.fillRect(b.x, b.y, b.w, b.h);
-                  ctx.strokeStyle = 'rgba(251, 191, 36, 0.25)';
-                  ctx.strokeRect(b.x, b.y, b.w, b.h);
-                }
-
-                ctx.fillStyle = state.inCar ? '#38bdf8' : '#fbbf24';
-                ctx.beginPath();
-                ctx.arc(state.x, state.y, state.inCar ? 22 : 15, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.restore();
-
-                requestAnimationFrame(loop);
-              }
-              loop();
-            </script>
-          </body>
-          </html>
-          EOF
 
           cat << 'EOF' > android/settings.gradle
           rootProject.name = "SAVELY CITY"
@@ -309,7 +119,7 @@ jobs:
                   minSdk 24
                   targetSdk 34
                   versionCode 1
-                  versionName "1.0"
+                  versionName "2.0-SA"
               }
 
               buildTypes {
@@ -392,7 +202,7 @@ jobs:
                   super.onCreate(savedInstanceState);
 
                   FrameLayout root = new FrameLayout(this);
-                  root.setBackgroundColor(Color.parseColor("#090D1A"));
+                  root.setBackgroundColor(Color.parseColor("#050814"));
 
                   WebView webView = new WebView(this);
                   WebSettings settings = webView.getSettings();
@@ -458,4 +268,3 @@ jobs:
         with:
           name: SAVELY-CITY-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
-
