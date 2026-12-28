@@ -1,108 +1,96 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>SAVELY CITY — 3D Open World</title>
-    <link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>SAVELY CITY - 3D Open World</title>
+  <link rel="stylesheet" href="CSS/style.css">
 </head>
 <body>
-    <div id="game-container"></div>
+  <div id="game-container"></div>
 
-    <!-- HUD -->
-    <div id="hud">
-        <div id="top-left">
-            <div id="character-badge">
-                <span id="char-icon">👑</span>
-                <div id="char-info">
-                    <div id="char-name">Король Илья</div>
-                    <div id="char-role">Нажми [1] [2] [3] для смены</div>
-                </div>
-            </div>
-            <div id="mission-box">
-                <div class="mission-title">МИССИИ</div>
-                <ul id="mission-list">
-                    <li id="m-tokens">Жетоны: <span id="token-count">0</span> / 8</li>
-                    <li id="m-cars">Доставить авто: <span id="car-deliver-count">0</span> / 2</li>
-                    <li id="m-districts">Районы: <span id="district-count">1</span> / 4</li>
-                </ul>
-            </div>
+  <!-- HUD -->
+  <div id="hud">
+    <div id="top-left">
+      <div id="character-badge">
+        <span id="char-icon">👑</span>
+        <div id="char-info">
+          <div id="char-name">Король Илья</div>
+          <div id="char-role">Нажми [1] [2] [3] для смены</div>
         </div>
-
-        <div id="top-right">
-            <canvas id="minimap" width="160" height="160"></canvas>
-            <div id="district-label">Центр города</div>
-            <div id="speedometer" class="hidden">0 км/ч</div>
-        </div>
-
-        <div id="action-hint" class="hidden">Нажми [F] чтобы сесть в машину</div>
-        <div id="toast" class="hidden"></div>
-
-        <!-- Character Switch Bar -->
-        <div id="char-switch-bar">
-            <button class="char-btn active" data-char="0">1. Илья</button>
-            <button class="char-btn" data-char="1">2. Алихан</button>
-            <button class="char-btn" data-char="2">3. Савелий</button>
-            <button class="char-btn admin-trigger" id="btn-admin-open">F2 Админ</button>
-        </div>
+      </div>
+      <div id="mission-box">
+        <div class="mission-title">МИССИИ</div>
+        <ul id="mission-list">
+          <li id="m-tokens">Жетоны: <span id="token-count">0</span> / 8</li>
+          <li id="m-cars">Доставить авто: <span id="car-deliver-count">0</span> / 2</li>
+          <li id="m-districts">Районы: <span id="district-count">1</span> / 4</li>
+        </ul>
+      </div>
     </div>
 
-    <!-- Mobile Controls -->
-    <div id="mobile-controls">
-        <div id="joystick-zone">
-            <div id="joystick-base">
-                <div id="joystick-stick"></div>
-            </div>
-        </div>
-        <div id="mobile-buttons">
-            <button id="m-btn-run" class="m-btn">БЕГ</button>
-            <button id="m-btn-jump" class="m-btn">ПРЫЖ</button>
-            <button id="m-btn-use" class="m-btn">E</button>
-            <button id="m-btn-car" class="m-btn m-btn-car">F АВТО</button>
-        </div>
+    <div id="top-right">
+      <canvas id="minimap-canvas" width="160" height="160"></canvas>
+      <div id="district-label">Центр города</div>
+      <div id="speedometer" class="hidden">0 км/ч</div>
     </div>
 
-    <!-- Admin Panel -->
-    <div id="admin-modal" class="hidden">
-        <div class="admin-card">
-            <div class="admin-header">
-                <h2>АДМИН-ПАНЕЛЬ</h2>
-                <button id="admin-close">✕</button>
-            </div>
-            <div id="admin-auth">
-                <p>Введите пароль:</p>
-                <input type="password" id="admin-pass" placeholder="Пароль">
-                <button id="admin-login-btn">Войти</button>
-                <div id="admin-error"></div>
-            </div>
-            <div id="admin-actions" class="hidden">
-                <button id="adm-tp-center">📍 Телепорт в центр города</button>
-                <button id="adm-spawn-car">🚗 Создать автомобиль рядом</button>
-                <button id="adm-spawn-police">🚓 Добавить патруль полиции</button>
-                <div class="adm-chars">
-                    <p>Переключить персонажа:</p>
-                    <div class="adm-char-row">
-                        <button class="adm-sw" data-char="0">Илья</button>
-                        <button class="adm-sw" data-char="1">Алихан</button>
-                        <button class="adm-sw" data-char="2">Савелий</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    <div id="action-hint" class="hidden">Нажми [F] чтобы сесть в машину</div>
+    <div id="toast" class="hidden"></div>
 
-    <!-- Loading Screen -->
-    <div id="loading-screen">
-        <h1>SAVELY CITY</h1>
-        <p>Загрузка 3D-мира...</p>
+    <!-- Character Switch Bar -->
+    <div id="char-switch-bar">
+      <button class="char-btn active" data-char="0">1. Илья</button>
+      <button class="char-btn" data-char="1">2. Алихан</button>
+      <button class="char-btn" data-char="2">3. Савелий</button>
+      <button class="char-btn admin-trigger" id="btn-admin-open">F2 Админ</button>
     </div>
+  </div>
 
-    <!-- Three.js -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="js/characters.js"></script>
-    <script src="js/city.js"></script>
-    <script src="js/vehicles.js"></script>
-    <script src="js/minimap.js"></script>
-    <script src="js/main.js"></script>
+  <!-- Mobile Controls -->
+  <div id="mobile-controls">
+    <div id="joystick-zone">
+      <div id="joystick-base">
+        <div id="joystick-stick"></div>
+      </div>
+    </div>
+    <div id="mobile-buttons">
+      <button id="m-btn-run" class="m-btn">БЕГ</button>
+      <button id="m-btn-jump" class="m-btn">ПРЫЖ</button>
+      <button id="m-btn-use" class="m-btn">E</button>
+      <button id="m-btn-car" class="m-btn m-btn-car">F АВТО</button>
+    </div>
+  </div>
+
+  <!-- Admin Panel -->
+  <div id="admin-modal" class="hidden">
+    <div class="admin-card">
+      <div class="admin-header">
+        <h2>АДМИН-ПАНЕЛЬ</h2>
+        <button id="admin-close">X</button>
+      </div>
+      <div id="admin-auth">
+        <p>Введите пароль:</p>
+        <input type="password" id="admin-pass" placeholder="Пароль">
+        <button id="admin-login-btn">Войти</button>
+        <div id="admin-error"></div>
+      </div>
+      <div id="admin-actions" class="hidden">
+        <button id="adm-tp-center">Телепорт в центр города</button>
+        <button id="adm-spawn-car">Создать автомобиль рядом</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three.js (глобальный THREE для js/*.js) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+  <!-- Модули SAVELY CITY в строгом порядке -->
+  <script src="js/characters.js"></script>
+  <script src="js/city.js"></script>
+  <script src="js/vehicles.js"></script>
+  <script src="js/minimap.js"></script>
+  <script src="js/main.js"></script>
 </body>
 </html>
+
