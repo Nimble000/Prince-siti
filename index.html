@@ -86,6 +86,7 @@
 
     #toast { position: fixed; top: calc(190px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 30; background: rgba(2, 6, 23, 0.95); border: 1px solid var(--gold); color: #fef08a; padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 800; opacity: 0; transition: opacity 0.2s; pointer-events: none; white-space: nowrap; }
     #toast.show { opacity: 1; }
+    #fatalOverlay { display: none; position: fixed; inset: 12px; z-index: 10000; background: rgba(15, 23, 42, 0.96); border: 1px solid #ef4444; color: #fecaca; padding: 14px; border-radius: 12px; font: 13px/1.45 system-ui; overflow: auto; user-select: text; }
   </style>
 </head>
 <body>
@@ -105,7 +106,7 @@
           </div>
         </div>
         <div class="splash-card">
-          Савелий (М), Илья (М), Алихан (Ж), Админ (пароль <b>12345678</b>). Силуэты М/Ж, автопарк, клуб, коллизии и свиньи на улицах.
+          Савелий (М), Илья (М), Алихан (Ж), Админ (пароль <b>12345678</b>). Автопарк, клуб, коллизии, свиньи и вывеска «ИЛИЯ САЛЬНЫЙ ПИРОЖОК 🍩».
         </div>
       </div>
       <div class="splash-actions">
@@ -117,6 +118,7 @@
 
   <div id="stage"><canvas id="game"></canvas></div>
   <div id="toast"></div>
+  <div id="fatalOverlay"></div>
 
   <div class="hud-tl">
     <div class="card">
@@ -163,9 +165,11 @@
   </div>
 
   <script>
-    const SAVE_KEY = 'savely_city_v4';
+    const SAVE_KEY = 'savely_city_v5';
     const toastEl = document.getElementById('toast');
+    const fatalEl = document.getElementById('fatalOverlay');
     let toastTimer = null;
+
     function toast(msg) {
       if (!toastEl) return;
       toastEl.textContent = msg;
@@ -173,6 +177,19 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1700);
     }
+
+    function showFatal(msg) {
+      if (!fatalEl) return;
+      fatalEl.style.display = 'block';
+      fatalEl.innerHTML = '<b>Ошибка запуска SAVELY CITY:</b><br>' + String(msg);
+    }
+
+    window.addEventListener('error', (e) => {
+      if (e && e.message) showFatal(e.message + (e.filename ? ` (${e.filename}:${e.lineno})` : ''));
+    });
+    window.addEventListener('unhandledrejection', (e) => {
+      showFatal(e && e.reason ? (e.reason.message || String(e.reason)) : 'Promise rejection');
+    });
 
     window.__PROFILE__ = { nick: 'Игрок', age: 18 };
     try {
@@ -210,10 +227,11 @@
   <script>
     (function initGame() {
       const splash = document.getElementById('splash');
+      const canvas = document.getElementById('game');
+
       if (!window.THREE) {
         if (splash) splash.classList.add('hide');
-        document.body.style.background = '#050814';
-        toast('Three.js не загрузился (проверь сеть)');
+        showFatal('Не загрузился Three.js (проверь интернет или подключи локальный three.min.js).');
         return;
       }
 
@@ -247,7 +265,7 @@
         inClub: false, privateSession: 0, dancing: false,
         inCarIdx: -1, punchT: 0, cooldown: 0, walkT: 0, danceT: 0,
         x: 0, z: 22, yaw: 0, camYaw: Math.PI,
-        jx: 0, jy: 0
+        jx: 0, jy: 0, contextLost: false
       };
 
       const SoundFX = (() => {
@@ -286,13 +304,37 @@
         };
       })();
 
-      const canvas = document.getElementById('game');
-      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+      function createRenderer() {
+        try {
+          return new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+        } catch (_) {
+          try {
+            return new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'default' });
+          } catch (e2) {
+            showFatal('WebGL недоступен на этом устройстве: ' + (e2 && e2.message ? e2.message : e2));
+            return null;
+          }
+        }
+      }
+
+      const renderer = createRenderer();
+      if (!renderer) return;
+
       renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.15;
+
+      canvas.addEventListener('webglcontextlost', (e) => {
+        e.preventDefault();
+        state.contextLost = true;
+        toast('Контекст WebGL потерян, ждём восстановления...');
+      }, false);
+      canvas.addEventListener('webglcontextrestored', () => {
+        state.contextLost = false;
+        toast('WebGL восстановлен');
+      }, false);
 
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0x0c1326);
@@ -301,7 +343,15 @@
       const camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.2, 520);
       const hemi = new THREE.HemisphereLight(0xf8fafc, 0x1e1b4b, 1.4);
       const dir = new THREE.DirectionalLight(0xfbbf24, 1.65);
-      dir.position.set(90, 160, 80); dir.castShadow = true;
+      dir.position.set(90, 160, 80);
+      dir.castShadow = true;
+      dir.shadow.mapSize.set(1024, 1024);
+      dir.shadow.camera.near = 10;
+      dir.shadow.camera.far = 420;
+      dir.shadow.camera.left = -160;
+      dir.shadow.camera.right = 160;
+      dir.shadow.camera.top = 160;
+      dir.shadow.camera.bottom = -160;
       scene.add(hemi, dir);
 
       function resize() {
@@ -313,9 +363,9 @@
       }
       addEventListener('resize', resize); resize();
 
-      function makeTex(drawFn, rx, ry) {
-        const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-        drawFn(c.getContext('2d'));
+      function makeTex(drawFn, rx, ry, w = 256, h = 256) {
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        drawFn(c.getContext('2d'), w, h);
         const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx || 1, ry || 1);
         return t;
       }
@@ -344,8 +394,28 @@
             g.beginPath(); g.moveTo(0, i); g.lineTo(256, i); g.stroke();
           }
         }, 4, 4),
+        signPirozhok: makeTex((g, w, h) => {
+          const grad = g.createLinearGradient(0, 0, w, h);
+          grad.addColorStop(0, '#451a03');
+          grad.addColorStop(0.5, '#9a3412');
+          grad.addColorStop(1, '#701a75');
+          g.fillStyle = grad;
+          g.fillRect(0, 0, w, h);
+          g.strokeStyle = '#fbbf24';
+          g.lineWidth = 14;
+          g.strokeRect(10, 10, w - 20, h - 20);
+          g.fillStyle = '#fef08a';
+          g.font = '900 66px system-ui, -apple-system, sans-serif';
+          g.textAlign = 'center';
+          g.textBaseline = 'middle';
+          g.fillText('ИЛИЯ САЛЬНЫЙ', w / 2, h * 0.36);
+          g.fillStyle = '#fbcfe8';
+          g.font = '900 72px system-ui, -apple-system, sans-serif';
+          g.fillText('ПИРОЖОК 🍩', w / 2, h * 0.72);
+        }, 1, 1, 1024, 256),
         faces: new Map()
       };
+      TEX.signPirozhok.wrapS = TEX.signPirozhok.wrapT = THREE.ClampToEdgeWrapping;
 
       function getFaceTex(cfg) {
         if (TEX.faces.has(cfg.id)) return TEX.faces.get(cfg.id);
@@ -367,6 +437,7 @@
 
       const buildings = [];
       const bMat = new THREE.MeshStandardMaterial({ map: TEX.windows, roughness: 0.4, metalness: 0.3 });
+      let signBuilding = null;
       for (let gx = -3; gx <= 3; gx++) for (let gz = -3; gz <= 3; gz++) {
         if (gx === 0 && gz === 0) continue;
         const h = 44 + ((Math.abs(gx * 37 + gz * 19)) % 72);
@@ -374,6 +445,15 @@
         m.position.set(gx * 80, h / 2, gz * 80); m.castShadow = true; m.receiveShadow = true;
         cityGroup.add(m);
         buildings.push({ x: gx * 80, z: gz * 80, w: 28, d: 28 });
+        if (gx === 1 && gz === 0) signBuilding = { mesh: m, h };
+      }
+
+      // Большая неоновая вывеска «ИЛИЯ САЛЬНЫЙ ПИРОЖОК 🍩» на здании (80, h, 0)
+      if (signBuilding) {
+        const signMat = new THREE.MeshBasicMaterial({ map: TEX.signPirozhok });
+        const signBoard = new THREE.Mesh(new THREE.PlaneGeometry(26, 7.2), signMat);
+        signBoard.position.set(80, Math.min(signBuilding.h * 0.72, 34), 14.35);
+        cityGroup.add(signBoard);
       }
 
       const clubGroup = new THREE.Group(); clubGroup.visible = false; scene.add(clubGroup);
@@ -431,71 +511,4 @@
 
         const legX = isFemale ? 0.24 : 0.32;
         const legL = makeLimb(isFemale ? 0.16 : 0.22, 1.12, pMat); legL.position.set(-legX, 0.96, 0); legL.castShadow = true;
-        const legR = makeLimb(isFemale ? 0.16 : 0.22, 1.12, pMat); legR.position.set(legX, 0.96, 0); legR.castShadow = true;
-        g.add(legL, legR);
-
-        g.userData = { armL, armR, legL, legR, torso };
-        return g;
-      }
-
-      function disposeCharacter(mesh) {
-        if (!mesh) return;
-        const seen = new Set();
-        mesh.traverse(o => {
-          if (o.geometry) o.geometry.dispose();
-          if (o.material) {
-            const arr = Array.isArray(o.material) ? o.material : [o.material];
-            for (const m of arr) if (m && !seen.has(m)) { seen.add(m); m.dispose(); }
-          }
-        });
-      }
-
-      function resolveCollisions(x, z, radius) {
-        if (state.inClub) {
-          const lim = 19;
-          let nx = Math.max(-lim, Math.min(lim, x));
-          let nz = Math.max(-lim, Math.min(lim, z));
-          const dx = nx, dz = nz - STAGE_Z, dist = Math.hypot(dx, dz), minD = STAGE_R + radius;
-          if (dist < minD && dist > 0.001) { nx = (dx / dist) * minD; nz = STAGE_Z + (dz / dist) * minD; }
-          return [nx, nz];
-        }
-        const lim = 285;
-        let nx = Math.max(-lim, Math.min(lim, x));
-        let nz = Math.max(-lim, Math.min(lim, z));
-        for (const b of buildings) {
-          const hx = b.w / 2 + radius, hz = b.d / 2 + radius;
-          const dx = nx - b.x, dz = nz - b.z;
-          if (Math.abs(dx) < hx && Math.abs(dz) < hz) {
-            if (hx - Math.abs(dx) < hz - Math.abs(dz)) nx = b.x + Math.sign(dx || 1) * hx;
-            else nz = b.z + Math.sign(dz || 1) * hz;
-          }
-        }
-        return [nx, nz];
-      }
-
-      const pigMat = new THREE.MeshStandardMaterial({ color: 0xf9a8d4, roughness: 0.75 });
-      const snoutMat = new THREE.MeshStandardMaterial({ color: 0xf472b6, roughness: 0.7 });
-      const pigs = [];
-      for (let i = 0; i < 8; i++) {
-        const pg = new THREE.Group();
-        const body = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.78, 1.75), pigMat); body.position.y = 0.75; pg.add(body);
-        const head = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.68, 0.72), pigMat); head.position.set(0, 0.88, 1.05); pg.add(head);
-        const snout = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.26, 0.3, 10), snoutMat); snout.rotation.x = Math.PI / 2; snout.position.set(0, 0.8, 1.48); pg.add(snout);
-        const legs = [];
-        for (const [lx, lz] of [[-0.4, 0.58], [0.4, 0.58], [-0.4, -0.58], [0.4, -0.58]]) {
-          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.52, 0.24), pigMat);
-          leg.position.set(lx, 0.26, lz); pg.add(leg); legs.push(leg);
-        }
-        const x = -120 + i * 32, z = 12 + (i % 3) * 10;
-        pg.position.set(x, 0, z);
-        cityGroup.add(pg);
-        pigs.push({ x, z, yaw: (i % 2 ? 1 : -1) * Math.PI / 2, phase: i * 1.3, oinkCooldown: 120 + i * 45, mesh: pg, legs });
-      }
-
-      const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.9 });
-      const glassMat = new THREE.MeshStandardMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.42, roughness: 0.1 });
-      function makeCar(spec) {
-        const g = new THREE.Group();
-        const bodyMat = new THREE.MeshStandardMaterial({ color: spec.color, roughness: 0.32, metalness: 0.45 });
-        const chassis = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.0, 6.2), bodyMat); chassis.position.y = 1.05; g.add(chassis);
-        const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.55, 0.88, 2.8), glassMat); cabin.position.set
+        const legR = makeLimb(isFemale ? 0.16 : 0.22, 1.12, pMat); legR.position
