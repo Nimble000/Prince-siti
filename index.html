@@ -49,7 +49,7 @@
     #btnPlay { flex: 1 1 200px; min-height: 46px; padding: 12px 22px; border: none; border-radius: 14px; background: linear-gradient(135deg, #f59e0b, #ec4899); color: #090d1a; font-size: 14px; font-weight: 1000; cursor: pointer; touch-action: manipulation; }
     #btnQuickOffline { flex: 0 1 auto; min-height: 46px; padding: 12px 16px; border-radius: 14px; border: 1px solid rgba(56, 189, 248, 0.5); background: rgba(15, 23, 42, 0.92); color: var(--cyan); font-size: 12px; font-weight: 900; cursor: pointer; touch-action: manipulation; }
 
-    .hud-tl { position: fixed; top: calc(10px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); z-index: 14; pointer-events: none; max-width: min(280px, calc(100vw - 165px)); }
+    .hud-tl { position: fixed; top: calc(10px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); z-index: 14; pointer-events: none; max-width: min(295px, calc(100vw - 165px)); }
     .card { background: var(--panel); border: 1px solid rgba(56, 189, 248, 0.34); border-radius: 12px; padding: 8px 11px; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45); }
     .money { font-size: 15px; font-weight: 900; color: var(--green); }
     .meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
@@ -66,14 +66,16 @@
 
     #joy { position: fixed; bottom: calc(16px + env(safe-area-inset-bottom)); left: calc(14px + env(safe-area-inset-left)); width: 114px; height: 114px; border-radius: 50%; background: rgba(15, 23, 42, 0.56); border: 2px solid rgba(56, 189, 248, 0.48); touch-action: none; z-index: 16; }
     #stick { position: absolute; left: 33px; top: 33px; width: 48px; height: 48px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #fef08a, #f59e0b); }
-    #pad { position: fixed; bottom: calc(16px + env(safe-area-inset-bottom)); right: calc(14px + env(safe-area-inset-right)); z-index: 16; display: grid; grid-template-columns: repeat(2, 72px); gap: 7px; max-width: 156px; touch-action: none; }
-    .act { height: 46px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.24); background: rgba(15, 23, 42, 0.92); color: #fff; font-weight: 900; font-size: 10px; display: flex; align-items: center; justify-content: center; text-align: center; touch-action: manipulation; }
+    #pad { position: fixed; bottom: calc(16px + env(safe-area-inset-bottom)); right: calc(14px + env(safe-area-inset-right)); z-index: 16; display: grid; grid-template-columns: repeat(2, 74px); gap: 7px; max-width: 160px; touch-action: none; }
+    .act { height: 44px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.24); background: rgba(15, 23, 42, 0.92); color: #fff; font-weight: 900; font-size: 9.5px; display: flex; align-items: center; justify-content: center; text-align: center; touch-action: manipulation; cursor: pointer; padding: 2px; }
     .act.dance { background: linear-gradient(135deg, #db2777, #7c3aed); }
     .act.priv { background: linear-gradient(135deg, #f59e0b, #ec4899); color: #090d1a; }
     .act.car { background: #0284c7; }
     .act.fire { background: linear-gradient(135deg, #dc2626, #ea580c); }
     .act.wep { background: #4f46e5; }
     .act.cam { background: #0f766e; }
+    .act.pig { background: linear-gradient(135deg, #f472b6, #fb7185); color: #090d1a; }
+    .act.morph { background: linear-gradient(135deg, #eab308, #a855f7); color: #090d1a; }
 
     #modal { display: none; position: fixed; inset: 0; z-index: 35; background: rgba(2, 6, 23, 0.84); align-items: center; justify-content: center; padding: 16px; }
     #modal.open { display: flex; }
@@ -84,7 +86,7 @@
     .mitem.active { border-color: var(--gold); background: rgba(251, 191, 36, 0.16); }
     .pass-input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(244, 114, 182, 0.55); background: #050814; color: #fff; font-size: 14px; user-select: text; -webkit-user-select: text; }
 
-    #toast { position: fixed; top: calc(190px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 30; background: rgba(2, 6, 23, 0.95); border: 1px solid var(--gold); color: #fef08a; padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 800; opacity: 0; transition: opacity 0.2s; pointer-events: none; white-space: nowrap; }
+    #toast { position: fixed; top: calc(195px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 30; background: rgba(2, 6, 23, 0.95); border: 1px solid var(--gold); color: #fef08a; padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 800; opacity: 0; transition: opacity 0.2s; pointer-events: none; white-space: nowrap; }
     #toast.show { opacity: 1; }
     #fatalOverlay { display: none; position: fixed; inset: 12px; z-index: 10000; background: rgba(15, 23, 42, 0.96); border: 1px solid #ef4444; color: #fecaca; padding: 14px; border-radius: 12px; font: 13px/1.45 system-ui; overflow: auto; user-select: text; }
   </style>
@@ -106,7 +108,7 @@
           </div>
         </div>
         <div class="splash-card">
-          Савелий (М), Илья (М), Алихан (Ж), Админ (пароль <b>12345678</b>). Автопарк, клуб, коллизии, свиньи и вывеска «ИЛИЯ САЛЬНЫЙ ПИРОЖОК 🍩».
+          Савелий (М), Илья (М), Алихан (Ж — кричит «КОЧ БРАТАН!»), Админ (пароль <b>12345678</b>). Голда, пантера в стрип-клубе, езда на свиньях, превращение в свинью и Илья-свинья с тату «САЛЬНЫЙ ПИРОЖОК» каждые 30 сек.
         </div>
       </div>
       <div class="splash-actions">
@@ -122,7 +124,7 @@
 
   <div class="hud-tl">
     <div class="card">
-      <div class="money" id="moneyEl">$1500</div>
+      <div class="money" id="moneyEl">$1500 • Голда: 25</div>
       <div class="meta" id="profileEl">Игрок (18 лет)</div>
       <div class="meta" id="heroEl">Савелий (М) • Город • АК-47 (30/30)</div>
       <div class="meta" id="wantedEl">Розыск: ☆☆☆☆☆ • Свиней: 8</div>
@@ -149,6 +151,8 @@
     <div class="act dance" id="btnDance">ТАНЕЦ</div>
     <div class="act priv" id="btnPrivate">ПРИВАТ $150</div>
     <div class="act car" id="btnCar">АВТО</div>
+    <div class="act pig" id="btnRidePig">СЕСТЬ/СВИНЬЯ</div>
+    <div class="act morph" id="btnMorphPig">В СВИНЬЮ</div>
     <div class="act fire" id="btnFire">ОГОНЬ</div>
     <div class="act wep" id="btnWep">ОРУЖИЕ</div>
     <div class="act cam" id="btnCam">КАМЕРА</div>
@@ -165,7 +169,7 @@
   </div>
 
   <script>
-    const SAVE_KEY = 'savely_city_v5';
+    const SAVE_KEY = 'savely_city_v6';
     const toastEl = document.getElementById('toast');
     const fatalEl = document.getElementById('fatalOverlay');
     let toastTimer = null;
@@ -175,7 +179,7 @@
       toastEl.textContent = msg;
       toastEl.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1700);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
     }
 
     function showFatal(msg) {
@@ -228,6 +232,8 @@
     (function initGame() {
       const splash = document.getElementById('splash');
       const canvas = document.getElementById('game');
+      const minimap = document.getElementById('minimap');
+      const mmCtx = minimap ? minimap.getContext('2d') : null;
 
       if (!window.THREE) {
         if (splash) splash.classList.add('hide');
@@ -244,10 +250,10 @@
       window.ROSTER = ROSTER;
 
       const WEAPONS = [
-        { id: 'ak47', name: 'АК-47', mag: 30, delay: 7, baseFreq: 132, punch: 0.9 },
-        { id: 'glock17', name: 'Glock-17', mag: 17, delay: 10, baseFreq: 245, punch: 0.65 },
-        { id: 'shotgun', name: 'Дробовик', mag: 8, delay: 24, baseFreq: 86, punch: 1.15 },
-        { id: 'beretta', name: 'Beretta', mag: 15, delay: 11, baseFreq: 295, punch: 0.7 }
+        { id: 'ak47', name: 'АК-47', mag: 30, delay: 7, baseFreq: 132, punch: 0.9, dmg: 35 },
+        { id: 'glock17', name: 'Glock-17', mag: 17, delay: 10, baseFreq: 245, punch: 0.65, dmg: 28 },
+        { id: 'shotgun', name: 'Дробовик', mag: 8, delay: 24, baseFreq: 86, punch: 1.15, dmg: 75 },
+        { id: 'beretta', name: 'Beretta', mag: 15, delay: 11, baseFreq: 295, punch: 0.7, dmg: 30 }
       ];
 
       const CAR_SPECS = [
@@ -256,17 +262,27 @@
         { id: 'passat', name: 'Volkswagen Passat', color: 0x334155, maxSpeed: 1.32, x: 16, z: 36 }
       ];
 
+      const TIME_MODES = [
+        { name: 'Неон-ночь', bg: 0x0c1326, hemi: 1.4, dir: 1.65, dirColor: 0xfbbf24 },
+        { name: 'Закат', bg: 0x2a1228, hemi: 1.5, dir: 1.9, dirColor: 0xf97316 },
+        { name: 'День', bg: 0x38bdf8, hemi: 2.0, dir: 2.2, dirColor: 0xfffbeb }
+      ];
+
       const state = {
         heroIdx: 0, adminUnlocked: false,
         wepIdx: 0, ammo: WEAPONS.map(w => w.mag),
-        money: 1500, hp: 100, vibe: 100,
+        money: 1500, gold: 25, hp: 100, vibe: 100,
         wanted: 0,
         camMode: 0, timeIdx: 0,
         inClub: false, privateSession: 0, dancing: false,
-        inCarIdx: -1, punchT: 0, cooldown: 0, walkT: 0, danceT: 0,
-        x: 0, z: 22, yaw: 0, camYaw: Math.PI,
-        jx: 0, jy: 0, contextLost: false
+        inCarIdx: -1, ridingPigIdx: -1, morphedPig: false,
+        ilyaPigActive: false, ilyaPigTimer: 0, ilyaCycleClock: 0,
+        punchT: 0, cooldown: 0, walkT: 0, danceT: 0, alikhanShoutTimer: 0,
+        x: 0, z: 22, yaw: 0,
+        jx: 0, jy: 0, firing: false, contextLost: false
       };
+
+      const keys = new Set();
 
       const SoundFX = (() => {
         const AC = window.AudioContext || window.webkitAudioContext;
@@ -284,7 +300,7 @@
             const o = ctx.createOscillator(), g = ctx.createGain();
             o.frequency.setValueAtTime(w.baseFreq, t);
             o.frequency.exponentialRampToValueAtTime(36, t + 0.12);
-            g.gain.setValueAtTime(0.45, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+            g.gain.setValueAtTime(0.35, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
             o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.15);
           },
           oink(dist) {
@@ -300,6 +316,33 @@
               g.gain.setValueAtTime(vol, s); g.gain.exponentialRampToValueAtTime(0.001, s + 0.095);
               o.connect(g); g.connect(ctx.destination); o.start(s); o.stop(s + 0.1);
             }
+          },
+          kochBratan() {
+            if (!ensure()) return;
+            const t = ctx.currentTime;
+            [320, 410].forEach((freq, i) => {
+              const o = ctx.createOscillator(), g = ctx.createGain();
+              o.type = 'triangle';
+              o.frequency.setValueAtTime(freq, t + i * 0.12);
+              o.frequency.exponentialRampToValueAtTime(freq * 0.78, t + i * 0.12 + 0.14);
+              g.gain.setValueAtTime(0.16, t + i * 0.12);
+              g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.12 + 0.16);
+              o.connect(g); g.connect(ctx.destination);
+              o.start(t + i * 0.12); o.stop(t + i * 0.12 + 0.17);
+            });
+          },
+          goldPickup() {
+            if (!ensure()) return;
+            const t = ctx.currentTime;
+            [880, 1175].forEach((freq, i) => {
+              const o = ctx.createOscillator(), g = ctx.createGain();
+              o.type = 'sine';
+              o.frequency.setValueAtTime(freq, t + i * 0.07);
+              g.gain.setValueAtTime(0.14, t + i * 0.07);
+              g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.07 + 0.12);
+              o.connect(g); g.connect(ctx.destination);
+              o.start(t + i * 0.07); o.stop(t + i * 0.07 + 0.13);
+            });
           }
         };
       })();
@@ -337,8 +380,8 @@
       }, false);
 
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x0c1326);
-      scene.fog = new THREE.FogExp2(0x0c1326, 0.0034);
+      scene.background = new THREE.Color(TIME_MODES[0].bg);
+      scene.fog = new THREE.FogExp2(TIME_MODES[0].bg, 0.0034);
 
       const camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.2, 520);
       const hemi = new THREE.HemisphereLight(0xf8fafc, 0x1e1b4b, 1.4);
@@ -413,9 +456,23 @@
           g.font = '900 72px system-ui, -apple-system, sans-serif';
           g.fillText('ПИРОЖОК 🍩', w / 2, h * 0.72);
         }, 1, 1, 1024, 256),
+        tattooPirozhok: makeTex((g, w, h) => {
+          g.fillStyle = '#f9a8d4';
+          g.fillRect(0, 0, w, h);
+          g.strokeStyle = '#1e1b4b';
+          g.lineWidth = 8;
+          g.strokeRect(10, 10, w - 20, h - 20);
+          g.fillStyle = '#1e1b4b';
+          g.font = '900 34px system-ui, sans-serif';
+          g.textAlign = 'center';
+          g.textBaseline = 'middle';
+          g.fillText('САЛЬНЫЙ', w / 2, h * 0.35);
+          g.fillText('ПИРОЖОК', w / 2, h * 0.72);
+        }, 1, 1, 256, 128),
         faces: new Map()
       };
       TEX.signPirozhok.wrapS = TEX.signPirozhok.wrapT = THREE.ClampToEdgeWrapping;
+      TEX.tattooPirozhok.wrapS = TEX.tattooPirozhok.wrapT = THREE.ClampToEdgeWrapping;
 
       function getFaceTex(cfg) {
         if (TEX.faces.has(cfg.id)) return TEX.faces.get(cfg.id);
@@ -448,7 +505,6 @@
         if (gx === 1 && gz === 0) signBuilding = { mesh: m, h };
       }
 
-      // Большая неоновая вывеска «ИЛИЯ САЛЬНЫЙ ПИРОЖОК 🍩» на здании (80, h, 0)
       if (signBuilding) {
         const signMat = new THREE.MeshBasicMaterial({ map: TEX.signPirozhok });
         const signBoard = new THREE.Mesh(new THREE.PlaneGeometry(26, 7.2), signMat);
@@ -456,6 +512,7 @@
         cityGroup.add(signBoard);
       }
 
+      // Стрип-клуб + Пантера на сцене
       const clubGroup = new THREE.Group(); clubGroup.visible = false; scene.add(clubGroup);
       const clubFloor = new THREE.Mesh(new THREE.PlaneGeometry(46, 46), new THREE.MeshStandardMaterial({ map: TEX.clubFloor, roughness: 0.35, metalness: 0.4 }));
       clubFloor.rotation.x = -Math.PI / 2; clubFloor.receiveShadow = true; clubGroup.add(clubFloor);
@@ -465,6 +522,26 @@
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 6.2, 14), new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.95, roughness: 0.15 }));
       pole.position.set(0, 3.5, STAGE_Z); clubGroup.add(pole);
 
+      const pantherGroup = new THREE.Group();
+      const pantherMat = new THREE.MeshStandardMaterial({ color: 0x090b12, roughness: 0.35, metalness: 0.65 });
+      const glowEyeMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+      const pBody = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.0, 3.4), pantherMat);
+      pBody.position.set(0, 1.75, 0); pBody.castShadow = true; pantherGroup.add(pBody);
+      const pHead = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.95, 1.15), pantherMat);
+      pHead.position.set(0, 2.35, 1.9); pHead.castShadow = true; pantherGroup.add(pHead);
+      const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.12, 0.1), glowEyeMat); eyeL.position.set(-0.28, 2.48, 2.48);
+      const eyeR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.12, 0.1), glowEyeMat); eyeR.position.set(0.28, 2.48, 2.48);
+      pantherGroup.add(eyeL, eyeR);
+      const pTail = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.05, 2.4, 8), pantherMat);
+      pTail.rotation.x = Math.PI / 3; pTail.position.set(0, 2.1, -2.4); pantherGroup.add(pTail);
+      const pLegs = [[-0.5, 0.9, 1.2], [0.5, 0.9, 1.2], [-0.5, 0.9, -1.2], [0.5, 0.9, -1.2]].map(([lx, ly, lz]) => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.15, 0.34), pantherMat);
+        leg.position.set(lx, ly, lz); leg.castShadow = true; pantherGroup.add(leg);
+        return leg;
+      });
+      pantherGroup.position.set(0, 0.9, STAGE_Z + 3.2);
+      clubGroup.add(pantherGroup);
+
       const neonPink = new THREE.PointLight(0xf472b6, 4.5, 45); neonPink.position.set(-10, 8, -4);
       const neonCyan = new THREE.PointLight(0x38bdf8, 4.5, 45); neonCyan.position.set(10, 8, -4);
       clubGroup.add(neonPink, neonCyan);
@@ -472,6 +549,29 @@
       function makeLimb(r, len, mat) {
         if (THREE.CapsuleGeometry) return new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 6, 10), mat);
         return new THREE.Mesh(new THREE.CylinderGeometry(r, r, len + r * 2, 10), mat);
+      }
+
+      function makePigMesh(withTattoo = false) {
+        const g = new THREE.Group();
+        const pinkMat = new THREE.MeshStandardMaterial({ color: 0xf9a8d4, roughness: 0.7 });
+        const snoutMat = new THREE.MeshStandardMaterial({ color: 0xf472b6, roughness: 0.6 });
+        const body = new THREE.Mesh(new THREE.BoxGeometry(1.65, 1.2, 2.5), pinkMat);
+        body.position.y = 1.05; body.castShadow = true; g.add(body);
+        const head = new THREE.Mesh(new THREE.BoxGeometry(1.22, 1.05, 1.12), pinkMat);
+        head.position.set(0, 1.25, 1.48); head.castShadow = true; g.add(head);
+        const snout = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.48, 0.38), snoutMat);
+        snout.position.set(0, 1.15, 2.12); g.add(snout);
+
+        if (withTattoo) {
+          const tattoo = new THREE.Mesh(
+            new THREE.PlaneGeometry(1.45, 0.72),
+            new THREE.MeshBasicMaterial({ map: TEX.tattooPirozhok })
+          );
+          tattoo.position.set(0.84, 1.12, 0);
+          tattoo.rotation.y = Math.PI / 2;
+          g.add(tattoo);
+        }
+        return g;
       }
 
       function makeCharacter(cfg) {
@@ -511,4 +611,639 @@
 
         const legX = isFemale ? 0.24 : 0.32;
         const legL = makeLimb(isFemale ? 0.16 : 0.22, 1.12, pMat); legL.position.set(-legX, 0.96, 0); legL.castShadow = true;
-        const legR = makeLimb(isFemale ? 0.16 : 0.22, 1.12, pMat); legR.position
+        const legR = makeLimb(isFemale ? 0.16 : 0.22, 1.12, pMat); legR.position.set(legX, 0.96, 0); legR.castShadow = true;
+        g.add(legL, legR);
+
+        const gun = new THREE.Mesh(
+          new THREE.BoxGeometry(0.18, 0.22, 1.25),
+          new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.75, roughness: 0.25 })
+        );
+        gun.position.set(0, -0.35, 0.52);
+        armR.add(gun);
+
+        const pigMorph = makePigMesh(false);
+        pigMorph.visible = false;
+        g.add(pigMorph);
+
+        g.userData = { head, torso, armL, armR, legL, legR, gun, pigMorph };
+        return g;
+      }
+
+      let playerMesh = makeCharacter(ROSTER[0]);
+      scene.add(playerMesh);
+
+      function applyMorphVisual() {
+        const ud = playerMesh.userData;
+        const m = state.morphedPig;
+        ud.head.visible = !m;
+        ud.torso.visible = !m;
+        ud.armL.visible = !m;
+        ud.armR.visible = !m;
+        ud.legL.visible = !m;
+        ud.legR.visible = !m;
+        ud.pigMorph.visible = m;
+      }
+
+      function rebuildPlayerMesh() {
+        scene.remove(playerMesh);
+        playerMesh = makeCharacter(ROSTER[state.heroIdx]);
+        applyMorphVisual();
+        scene.add(playerMesh);
+      }
+
+      const cars = CAR_SPECS.map((spec) => {
+        const g = new THREE.Group();
+        const bodyMat = new THREE.MeshStandardMaterial({ color: spec.color, metalness: 0.7, roughness: 0.25 });
+        const cabinMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.4, roughness: 0.2 });
+        const chassis = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.15, 7.2), bodyMat);
+        chassis.position.y = 1.05; chassis.castShadow = true; g.add(chassis);
+        const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.95, 3.6), cabinMat);
+        cabin.position.set(0, 1.95, -0.3); cabin.castShadow = true; g.add(cabin);
+
+        const wheelGeo = new THREE.CylinderGeometry(0.62, 0.62, 0.45, 14);
+        wheelGeo.rotateZ(Math.PI / 2);
+        const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.85 });
+        [[-1.65, 0.62, 2.2], [1.65, 0.62, 2.2], [-1.65, 0.62, -2.2], [1.65, 0.62, -2.2]].forEach(([wx, wy, wz]) => {
+          const w = new THREE.Mesh(wheelGeo, wheelMat);
+          w.position.set(wx, wy, wz); w.castShadow = true; g.add(w);
+        });
+        g.position.set(spec.x, 0, spec.z);
+        cityGroup.add(g);
+        return { spec, mesh: g, x: spec.x, z: spec.z, yaw: 0, speed: 0 };
+      });
+
+      const pigs = Array.from({ length: 8 }, (_, i) => {
+        const mesh = makePigMesh(false);
+        const angle = (i / 8) * Math.PI * 2;
+        const x = Math.cos(angle) * 34;
+        const z = Math.sin(angle) * 28;
+        mesh.position.set(x, 0, z);
+        cityGroup.add(mesh);
+        return { mesh, x, z, yaw: Math.random() * Math.PI * 2, hp: 70, alive: true, timer: Math.random() * 3 };
+      });
+
+      // Голда в городе
+      const goldPickups = Array.from({ length: 14 }, (_, i) => {
+        const geo = new THREE.BoxGeometry(1.4, 0.65, 2.4);
+        const mat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.9, roughness: 0.2, emissive: 0x78350f, emissiveIntensity: 0.4 });
+        const mesh = new THREE.Mesh(geo, mat);
+        const a = (i / 14) * Math.PI * 2;
+        const r = 18 + (i % 3) * 24;
+        const x = Math.cos(a) * r;
+        const z = Math.sin(a) * r;
+        mesh.position.set(x, 1.1, z);
+        mesh.castShadow = true;
+        cityGroup.add(mesh);
+        return { mesh, x, z, collected: false, respawn: 0 };
+      });
+
+      // Илья-NPC: каждые 30 секунд превращается в свинку с тату «САЛЬНЫЙ ПИРОЖОК»
+      const ilyaNpcGroup = new THREE.Group();
+      const ilyaCharMesh = makeCharacter(ROSTER[1]);
+      const ilyaPigMesh = makePigMesh(true);
+      ilyaPigMesh.visible = false;
+      ilyaNpcGroup.add(ilyaCharMesh, ilyaPigMesh);
+      ilyaNpcGroup.position.set(10, 0, 12);
+      cityGroup.add(ilyaNpcGroup);
+
+      function collidesBuilding(x, z, r = 2.2) {
+        if (Math.abs(x) > 290 || Math.abs(z) > 290) return true;
+        for (const b of buildings) {
+          if (Math.abs(x - b.x) < b.w / 2 + r && Math.abs(z - b.z) < b.d / 2 + r) return true;
+        }
+        return false;
+      }
+
+      const tracers = [];
+      function spawnTracer(from, to) {
+        const dirV = new THREE.Vector3().subVectors(to, from);
+        const len = Math.max(0.5, dirV.length());
+        const geo = new THREE.CylinderGeometry(0.06, 0.06, len, 6);
+        geo.rotateX(Math.PI / 2);
+        const mat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+        const m = new THREE.Mesh(geo, mat);
+        m.position.copy(from).addScaledVector(dirV, 0.5);
+        m.lookAt(to);
+        scene.add(m);
+        tracers.push({ mesh: m, life: 5 });
+      }
+
+      function fireWeapon() {
+        if (state.inClub) { toast('В клубе стрелять нельзя'); return; }
+        if (state.cooldown > 0) return;
+        const w = WEAPONS[state.wepIdx];
+        if (state.ammo[state.wepIdx] <= 0) { toast('Нужен релоад!'); return; }
+        state.ammo[state.wepIdx]--;
+        state.cooldown = w.delay;
+        state.punchT = 8;
+        SoundFX.shot(w);
+
+        const ox = state.x, oz = state.z;
+        const fx = Math.sin(state.yaw), fz = Math.cos(state.yaw);
+        spawnTracer(new THREE.Vector3(ox + fx * 1.4, 2.7, oz + fz * 1.4), new THREE.Vector3(ox + fx * 75, 1.4, oz + fz * 75));
+
+        for (let i = 0; i < pigs.length; i++) {
+          const p = pigs[i];
+          if (!p.alive) continue;
+          const dx = p.x - ox, dz = p.z - oz;
+          const proj = dx * fx + dz * fz;
+          if (proj > 0 && proj < 75 && Math.abs(dx * fz - dz * fx) < 2.4) {
+            p.hp -= w.dmg;
+            SoundFX.oink(proj);
+            if (p.hp <= 0) {
+              if (state.ridingPigIdx === i) state.ridingPigIdx = -1;
+              p.alive = false;
+              p.mesh.visible = false;
+              state.money += 120;
+              state.gold += 3;
+              state.wanted = Math.min(5, state.wanted + 1);
+              toast('Свинья повержена! +$120 и +3 голды');
+            }
+          }
+        }
+      }
+
+      function reloadWeapon() {
+        const w = WEAPONS[state.wepIdx];
+        state.ammo[state.wepIdx] = w.mag;
+        toast(`${w.name}: перезаряжено`);
+      }
+
+      function toggleClub(forceState) {
+        const next = typeof forceState === 'boolean' ? forceState : !state.inClub;
+        state.inClub = next;
+        state.inCarIdx = -1;
+        state.ridingPigIdx = -1;
+        state.dancing = false;
+        cityGroup.visible = !next;
+        clubGroup.visible = next;
+        if (next) {
+          state.x = 0; state.z = 12; state.yaw = Math.PI;
+          toast('Стрип-клуб SAVELY: пантера на сцене!');
+        } else {
+          state.x = 0; state.z = 22; state.yaw = 0;
+          toast('Вышли в город');
+        }
+        document.getElementById('btnClubTop')?.classList.toggle('on', next);
+      }
+
+      function toggleCar() {
+        if (state.inClub) { toast('Сначала выйдите из клуба'); return; }
+        if (state.inCarIdx >= 0) {
+          const car = cars[state.inCarIdx];
+          state.x = car.x + Math.cos(car.yaw) * 3.4;
+          state.z = car.z + Math.sin(car.yaw) * 3.4;
+          state.inCarIdx = -1;
+          state.carSpeed = 0;
+          toast('Вышли из авто');
+          return;
+        }
+        let nearest = -1, best = 9.5;
+        cars.forEach((c, idx) => {
+          const d = Math.hypot(c.x - state.x, c.z - state.z);
+          if (d < best) { best = d; nearest = idx; }
+        });
+        if (nearest >= 0) {
+          state.inCarIdx = nearest;
+          state.ridingPigIdx = -1;
+          state.dancing = false;
+          toast(`За рулём ${cars[nearest].spec.name}`);
+        } else {
+          toast('Подойдите ближе к авто');
+        }
+      }
+
+      function toggleRidePig() {
+        if (state.inClub) { toast('В клубе свиней нет'); return; }
+        if (state.ridingPigIdx >= 0) {
+          state.ridingPigIdx = -1;
+          toast('Слезли со свиньи');
+          return;
+        }
+        let nearest = -1, best = 8.5;
+        pigs.forEach((p, idx) => {
+          if (!p.alive) return;
+          const d = Math.hypot(p.x - state.x, p.z - state.z);
+          if (d < best) { best = d; nearest = idx; }
+        });
+        if (nearest >= 0) {
+          state.inCarIdx = -1;
+          state.ridingPigIdx = nearest;
+          SoundFX.oink(2);
+          toast('Вы оседлали свинью! Гоняем!');
+        } else {
+          toast('Подойдите ближе к свинье');
+        }
+      }
+
+      function toggleMorphPig() {
+        state.morphedPig = !state.morphedPig;
+        applyMorphVisual();
+        SoundFX.oink(1);
+        toast(state.morphedPig ? 'Вы превратились в свинью!' : 'Обратный облик');
+      }
+
+      // Модальное окно
+      const modal = document.getElementById('modal');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalBody = document.getElementById('modalBody');
+      function closeModal() { modal.classList.remove('open'); }
+      document.getElementById('modalClose').addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+      function openCharsModal() {
+        modalTitle.textContent = 'Выбор героя';
+        modalBody.innerHTML = '';
+        ROSTER.forEach((cfg, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'mitem' + (state.heroIdx === idx ? ' active' : '');
+          btn.textContent = `${cfg.name} (${cfg.gender})${cfg.locked && !state.adminUnlocked ? ' 🔒' : ''}`;
+          btn.addEventListener('click', () => {
+            const selectHero = () => {
+              state.heroIdx = idx;
+              rebuildPlayerMesh();
+              if (cfg.id === 'alikhan') {
+                SoundFX.kochBratan();
+                toast('Алихан: КОЧ БРАТАН!');
+              } else {
+                toast(`Выбран: ${cfg.name}`);
+              }
+              closeModal();
+            };
+            if (cfg.locked && !state.adminUnlocked) {
+              modalBody.innerHTML = `
+                <div style="grid-column:1/-1;display:flex;flex-direction:column;gap:8px;">
+                  <div class="meta">Введите пароль администратора:</div>
+                  <input id="adminPassInp" class="pass-input" type="password" placeholder="12345678" />
+                  <button id="adminPassOk" class="mitem active" type="button">Подтвердить</button>
+                </div>`;
+              document.getElementById('adminPassOk').addEventListener('click', () => {
+                if (document.getElementById('adminPassInp').value === cfg.pass) {
+                  state.adminUnlocked = true;
+                  selectHero();
+                } else {
+                  toast('Неверный пароль');
+                }
+              });
+              return;
+            }
+            selectHero();
+          });
+          modalBody.appendChild(btn);
+        });
+        modal.classList.add('open');
+      }
+
+      function openWeaponsModal() {
+        modalTitle.textContent = 'Оружие';
+        modalBody.innerHTML = '';
+        WEAPONS.forEach((w, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'mitem' + (state.wepIdx === idx ? ' active' : '');
+          btn.textContent = `${w.name} (${state.ammo[idx]}/${w.mag})`;
+          btn.addEventListener('click', () => {
+            state.wepIdx = idx;
+            toast(`Оружие: ${w.name}`);
+            closeModal();
+          });
+          modalBody.appendChild(btn);
+        });
+        modal.classList.add('open');
+      }
+
+      // Джойстик
+      const joy = document.getElementById('joy');
+      const stick = document.getElementById('stick');
+      let joyPointerId = null;
+      function setStick(dx, dy) {
+        const maxR = 34;
+        const len = Math.hypot(dx, dy);
+        const cl = len > maxR ? maxR / len : 1;
+        const sx = dx * cl, sy = dy * cl;
+        stick.style.transform = `translate(${sx}px, ${sy}px)`;
+        state.jx = sx / maxR;
+        state.jy = sy / maxR;
+      }
+      joy.addEventListener('pointerdown', (e) => {
+        joyPointerId = e.pointerId;
+        joy.setPointerCapture(e.pointerId);
+        const r = joy.getBoundingClientRect();
+        setStick(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+      });
+      joy.addEventListener('pointermove', (e) => {
+        if (e.pointerId !== joyPointerId) return;
+        const r = joy.getBoundingClientRect();
+        setStick(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+      });
+      const resetJoy = (e) => {
+        if (e && e.pointerId !== joyPointerId) return;
+        joyPointerId = null;
+        stick.style.transform = 'translate(0px, 0px)';
+        state.jx = 0; state.jy = 0;
+      };
+      joy.addEventListener('pointerup', resetJoy);
+      joy.addEventListener('pointercancel', resetJoy);
+
+      // Кнопки
+      document.getElementById('btnChars').addEventListener('click', openCharsModal);
+      document.getElementById('btnClubTop').addEventListener('click', () => toggleClub());
+      document.getElementById('btnReload').addEventListener('click', reloadWeapon);
+      document.getElementById('btnTime').addEventListener('click', () => {
+        state.timeIdx = (state.timeIdx + 1) % TIME_MODES.length;
+        const tm = TIME_MODES[state.timeIdx];
+        scene.background = new THREE.Color(tm.bg);
+        scene.fog = new THREE.FogExp2(tm.bg, 0.0034);
+        hemi.intensity = tm.hemi;
+        dir.intensity = tm.dir;
+        dir.color.setHex(tm.dirColor);
+        toast(`Освещение: ${tm.name}`);
+      });
+
+      document.getElementById('btnDance').addEventListener('click', () => {
+        state.dancing = !state.dancing;
+        toast(state.dancing ? 'Танец включён' : 'Танец выключен');
+      });
+      document.getElementById('btnPrivate').addEventListener('click', () => {
+        if (!state.inClub) { toast('Зайдите в клуб для привата'); return; }
+        if (state.money < 150) { toast('Недостаточно средств'); return; }
+        state.money -= 150;
+        state.privateSession = 600;
+        state.vibe = Math.min(100, state.vibe + 25);
+        state.dancing = true;
+        toast('Приватный сет активирован (-$150)');
+      });
+      document.getElementById('btnCar').addEventListener('click', toggleCar);
+      document.getElementById('btnRidePig').addEventListener('click', toggleRidePig);
+      document.getElementById('btnMorphPig').addEventListener('click', toggleMorphPig);
+      const btnFire = document.getElementById('btnFire');
+      btnFire.addEventListener('pointerdown', () => { state.firing = true; fireWeapon(); });
+      btnFire.addEventListener('pointerup', () => { state.firing = false; });
+      btnFire.addEventListener('pointerleave', () => { state.firing = false; });
+      document.getElementById('btnWep').addEventListener('click', openWeaponsModal);
+      document.getElementById('btnCam').addEventListener('click', () => {
+        state.camMode = (state.camMode + 1) % 3;
+        const names = ['От 3-го лица', 'Ближняя', 'Сверху'];
+        toast(`Камера: ${names[state.camMode]}`);
+      });
+
+      addEventListener('keydown', (e) => {
+        keys.add(e.code);
+        if (e.code === 'KeyF') toggleCar();
+        if (e.code === 'KeyG') toggleRidePig();
+        if (e.code === 'KeyP') toggleMorphPig();
+        if (e.code === 'KeyR') reloadWeapon();
+        if (e.code === 'KeyC') toggleClub();
+      });
+      addEventListener('keyup', (e) => keys.delete(e.code));
+
+      const moneyEl = document.getElementById('moneyEl');
+      const profileEl = document.getElementById('profileEl');
+      const heroEl = document.getElementById('heroEl');
+      const wantedEl = document.getElementById('wantedEl');
+      const hpBar = document.getElementById('hpBar');
+      const vibeBar = document.getElementById('vibeBar');
+
+      function updateHud() {
+        const hero = ROSTER[state.heroIdx];
+        const wep = WEAPONS[state.wepIdx];
+        const alivePigs = pigs.filter(p => p.alive).length;
+        moneyEl.textContent = `$${state.money} • Голда: ${state.gold}`;
+        profileEl.textContent = `${window.__PROFILE__.nick} (${window.__PROFILE__.age} лет)`;
+        const formTag = state.morphedPig ? ' [СВИНЬЯ]' : (state.ridingPigIdx >= 0 ? ' [ВЕРХОМ]' : '');
+        heroEl.textContent = `${hero.name} (${hero.gender})${formTag} • ${state.inClub ? 'Клуб' : 'Город'} • ${wep.name} (${state.ammo[state.wepIdx]}/${wep.mag})`;
+        const stars = '★'.repeat(state.wanted) + '☆'.repeat(5 - state.wanted);
+        wantedEl.textContent = `Розыск: ${stars} • Свиней: ${alivePigs}`;
+        hpBar.style.width = `${Math.max(0, Math.min(100, state.hp))}%`;
+        vibeBar.style.width = `${Math.max(0, Math.min(100, state.vibe))}%`;
+      }
+
+      function drawMinimap() {
+        if (!mmCtx) return;
+        mmCtx.clearRect(0, 0, 110, 110);
+        mmCtx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        mmCtx.fillRect(0, 0, 110, 110);
+        const scale = 110 / 480;
+        const toMM = (v) => 55 + v * scale;
+
+        mmCtx.fillStyle = 'rgba(148, 163, 184, 0.35)';
+        for (const b of buildings) mmCtx.fillRect(toMM(b.x - b.w / 2), toMM(b.z - b.d / 2), b.w * scale, b.d * scale);
+        mmCtx.fillStyle = '#fbbf24';
+        for (const g of goldPickups) if (!g.collected) mmCtx.fillRect(toMM(g.x) - 1.5, toMM(g.z) - 1.5, 3, 3);
+        mmCtx.fillStyle = '#38bdf8';
+        for (const c of cars) mmCtx.fillRect(toMM(c.x) - 2.5, toMM(c.z) - 2.5, 5, 5);
+        mmCtx.fillStyle = '#f472b6';
+        for (const p of pigs) {
+          if (!p.alive) continue;
+          mmCtx.beginPath(); mmCtx.arc(toMM(p.x), toMM(p.z), 2, 0, Math.PI * 2); mmCtx.fill();
+        }
+        mmCtx.fillStyle = '#34d399';
+        mmCtx.beginPath(); mmCtx.arc(toMM(state.x), toMM(state.z), 3.5, 0, Math.PI * 2); mmCtx.fill();
+      }
+
+      let lastTime = performance.now();
+
+      function animate() {
+        requestAnimationFrame(animate);
+        if (state.contextLost) return;
+
+        const now = performance.now();
+        const dt = Math.min(0.1, (now - lastTime) / 1000);
+        lastTime = now;
+
+        if (state.cooldown > 0) state.cooldown--;
+        if (state.punchT > 0) state.punchT--;
+        if (state.alikhanShoutTimer > 0) state.alikhanShoutTimer -= dt;
+        if (state.privateSession > 0) {
+          state.privateSession--;
+          if (state.privateSession % 120 === 0) state.money += 25;
+        }
+        if (state.firing && state.cooldown === 0) fireWeapon();
+
+        // Илья каждые 30 секунд становится свинкой с тату «САЛЬНЫЙ ПИРОЖОК» на 10 сек
+        state.ilyaCycleClock += dt;
+        if (!state.ilyaPigActive && state.ilyaCycleClock >= 30) {
+          state.ilyaCycleClock = 0;
+          state.ilyaPigActive = true;
+          state.ilyaPigTimer = 10;
+          ilyaCharMesh.visible = false;
+          ilyaPigMesh.visible = true;
+          SoundFX.oink(12);
+          toast('Илья стал свинкой с тату «САЛЬНЫЙ ПИРОЖОК»!');
+        } else if (state.ilyaPigActive) {
+          state.ilyaPigTimer -= dt;
+          if (state.ilyaPigTimer <= 0) {
+            state.ilyaPigActive = false;
+            ilyaCharMesh.visible = true;
+            ilyaPigMesh.visible = false;
+          }
+        }
+        ilyaNpcGroup.rotation.y = Math.sin(now * 0.001) * 0.6;
+
+        let ix = state.jx, iz = state.jy;
+        if (keys.has('KeyA') || keys.has('ArrowLeft')) ix -= 1;
+        if (keys.has('KeyD') || keys.has('ArrowRight')) ix += 1;
+        if (keys.has('KeyW') || keys.has('ArrowUp')) iz -= 1;
+        if (keys.has('KeyS') || keys.has('ArrowDown')) iz += 1;
+        const mag = Math.hypot(ix, iz);
+        if (mag > 1) { ix /= mag; iz /= mag; }
+
+        if (state.inCarIdx >= 0 && !state.inClub) {
+          const car = cars[state.inCarIdx];
+          car.speed += (-iz) * 0.085;
+          car.speed *= 0.94;
+          car.speed = Math.max(-car.spec.maxSpeed * 0.6, Math.min(car.spec.maxSpeed, car.speed));
+          if (Math.abs(car.speed) > 0.03) car.yaw += (-ix) * 0.045 * (car.speed >= 0 ? 1 : -1);
+          const nx = car.x + Math.sin(car.yaw) * car.speed;
+          const nz = car.z + Math.cos(car.yaw) * car.speed;
+          if (!collidesBuilding(nx, nz, 3.2)) { car.x = nx; car.z = nz; } else { car.speed *= -0.35; }
+          car.mesh.position.set(car.x, 0, car.z);
+          car.mesh.rotation.y = car.yaw;
+          state.x = car.x; state.z = car.z; state.yaw = car.yaw;
+          playerMesh.visible = false;
+        } else if (state.ridingPigIdx >= 0 && !state.inClub) {
+          const pig = pigs[state.ridingPigIdx];
+          if (!pig || !pig.alive) {
+            state.ridingPigIdx = -1;
+          } else {
+            if (mag > 0.08) {
+              pig.yaw = Math.atan2(ix, iz);
+              const nx = pig.x + Math.sin(pig.yaw) * 0.68 * mag;
+              const nz = pig.z + Math.cos(pig.yaw) * 0.68 * mag;
+              if (!collidesBuilding(nx, nz, 1.8)) { pig.x = nx; pig.z = nz; }
+              pig.mesh.position.y = Math.abs(Math.sin(now * 0.02)) * 0.35;
+            }
+            pig.mesh.position.x = pig.x;
+            pig.mesh.position.z = pig.z;
+            pig.mesh.rotation.y = pig.yaw;
+            state.x = pig.x; state.z = pig.z; state.yaw = pig.yaw;
+            playerMesh.visible = true;
+            playerMesh.position.set(state.x, 1.35, state.z);
+            playerMesh.rotation.y = state.yaw;
+          }
+        } else {
+          playerMesh.visible = true;
+          const speed = state.inClub ? 0.36 : (state.morphedPig ? 0.56 : 0.48);
+          if (mag > 0.08) {
+            state.yaw = Math.atan2(ix, iz);
+            const nx = state.x + Math.sin(state.yaw) * speed * mag;
+            const nz = state.z + Math.cos(state.yaw) * speed * mag;
+            if (state.inClub) {
+              state.x = Math.max(-21, Math.min(21, nx));
+              state.z = Math.max(-21, Math.min(21, nz));
+            } else if (!collidesBuilding(nx, nz, 1.8)) {
+              state.x = nx; state.z = nz;
+            }
+            state.walkT += 0.22;
+
+            // Алихан кричит «КОЧ БРАТАН!» при ходьбе
+            if (ROSTER[state.heroIdx].id === 'alikhan' && state.alikhanShoutTimer <= 0) {
+              state.alikhanShoutTimer = 2.4;
+              SoundFX.kochBratan();
+              toast('Алихан: КОЧ БРАТАН!');
+            }
+          } else {
+            state.walkT *= 0.85;
+          }
+
+          playerMesh.position.set(state.x, 0, state.z);
+          playerMesh.rotation.y = state.yaw;
+
+          const { armL, armR, legL, legR, torso, pigMorph } = playerMesh.userData;
+          if (state.morphedPig) {
+            pigMorph.position.y = Math.abs(Math.sin(state.walkT * 1.4)) * 0.25;
+          } else if (state.dancing) {
+            state.danceT += 0.16;
+            torso.rotation.z = Math.sin(state.danceT) * 0.25;
+            armL.rotation.x = -2.2 + Math.sin(state.danceT * 1.4) * 0.5;
+            armR.rotation.x = -2.2 - Math.sin(state.danceT * 1.4) * 0.5;
+            legL.rotation.x = Math.sin(state.danceT) * 0.35;
+            legR.rotation.x = -Math.sin(state.danceT) * 0.35;
+          } else {
+            torso.rotation.z = 0;
+            legL.rotation.x = Math.sin(state.walkT) * 0.65;
+            legR.rotation.x = -Math.sin(state.walkT) * 0.65;
+            armL.rotation.x = -Math.sin(state.walkT) * 0.5;
+            armR.rotation.x = state.punchT > 0 ? -1.45 : -0.65;
+          }
+        }
+
+        // Сбор голды
+        if (!state.inClub) {
+          for (const g of goldPickups) {
+            if (g.collected) {
+              g.respawn -= dt;
+              if (g.respawn <= 0) { g.collected = false; g.mesh.visible = true; }
+              continue;
+            }
+            g.mesh.rotation.y += 0.03;
+            g.mesh.position.y = 1.1 + Math.sin(now * 0.004 + g.x) * 0.25;
+            if (Math.hypot(g.x - state.x, g.z - state.z) < 3.6) {
+              g.collected = true;
+              g.mesh.visible = false;
+              g.respawn = 20;
+              state.gold += 5;
+              state.money += 100;
+              SoundFX.goldPickup();
+              toast('+5 Голды и +$100!');
+            }
+          }
+        }
+
+        // ИИ свободных свиней
+        if (!state.inClub) {
+          for (let i = 0; i < pigs.length; i++) {
+            const p = pigs[i];
+            if (!p.alive || i === state.ridingPigIdx) continue;
+            p.timer -= dt;
+            if (p.timer <= 0) {
+              p.yaw += (Math.random() - 0.5) * 2.2;
+              p.timer = 1.5 + Math.random() * 3.5;
+            }
+            const nx = p.x + Math.sin(p.yaw) * 0.09;
+            const nz = p.z + Math.cos(p.yaw) * 0.09;
+            if (!collidesBuilding(nx, nz, 1.5)) { p.x = nx; p.z = nz; } else { p.yaw += Math.PI * 0.7; }
+            p.mesh.position.set(p.x, 0, p.z);
+            p.mesh.rotation.y = p.yaw;
+          }
+        }
+
+        // Трассеры
+        for (let i = tracers.length - 1; i >= 0; i--) {
+          tracers[i].life--;
+          if (tracers[i].life <= 0) {
+            scene.remove(tracers[i].mesh);
+            tracers.splice(i, 1);
+          }
+        }
+
+        // Неон клуба + анимация пантеры
+        if (state.inClub) {
+          const t = now * 0.003;
+          neonPink.intensity = 3.5 + Math.sin(t) * 1.8;
+          neonCyan.intensity = 3.5 + Math.cos(t) * 1.8;
+          pantherGroup.position.x = Math.sin(t * 0.8) * 3.8;
+          pantherGroup.rotation.y = Math.cos(t * 0.8) * 0.35;
+          pLegs.forEach((leg, idx) => { leg.rotation.x = Math.sin(t * 3.2 + idx * Math.PI) * 0.35; });
+        }
+
+        // Камера
+        const camDist = state.camMode === 1 ? 7.5 : state.camMode === 2 ? 26 : 13.5;
+        const camHeight = state.camMode === 2 ? 24 : 6.2;
+        const targetCam = new THREE.Vector3(
+          state.x - Math.sin(state.yaw) * camDist,
+          camHeight,
+          state.z - Math.cos(state.yaw) * camDist
+        );
+        camera.position.lerp(targetCam, 0.14);
+        camera.lookAt(state.x, 2.4, state.z);
+
+        updateHud();
+        drawMinimap();
+        renderer.render(scene, camera);
+      }
+
+      animate();
+    })();
+  </script>
+</body>
+</html>
