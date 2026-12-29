@@ -7,8 +7,8 @@
   <style>
     :root {
       --bg: #050814;
-      --panel: rgba(9, 14, 30, 0.88);
-      --border: rgba(251, 191, 36, 0.36);
+      --panel: rgba(9, 14, 30, 0.9);
+      --border: rgba(251, 191, 36, 0.42);
       --gold: #fbbf24;
       --cyan: #38bdf8;
       --green: #34d399;
@@ -20,58 +20,180 @@
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
       -webkit-touch-callout: none;
-      user-select: none;
     }
     html, body {
       margin: 0;
-      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-      width: 100%; height: 100%; overflow: hidden;
-      background: var(--bg); color: var(--text);
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
     }
-    #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--bg); }
-    canvas#game { display: block; width: 100%; height: 100%; object-fit: contain; touch-action: none; }
+    #stage {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+    }
+    canvas#game {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      touch-action: none;
+    }
 
-    /* Splash + Registration */
+    /* Регистрация и вход — всегда в пределах экрана */
     #splash {
-      position: fixed; inset: 0; z-index: 999;
-      background: radial-gradient(circle at 50% 20%, rgba(251, 191, 36, 0.24), transparent 55%), linear-gradient(180deg, #0b1326 0%, #050814 100%);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 11px; padding: 18px; text-align: center; overflow-y: auto;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(251, 191, 36, 0.24), transparent 55%),
+        linear-gradient(180deg, #0b1326 0%, #050814 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: calc(16px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
     }
     #splash.hide { display: none !important; }
-    .sub { font-size: 12px; font-weight: 900; letter-spacing: 2.5px; color: var(--cyan); text-transform: uppercase; }
-    .logo { font-size: clamp(28px, 7vw, 48px); font-weight: 1000; letter-spacing: 2px; color: var(--gold); }
+    .splash-inner {
+      width: 100%;
+      max-width: 430px;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+    }
+    .sub {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 2.2px;
+      color: var(--cyan);
+      text-transform: uppercase;
+    }
+    .logo {
+      font-size: clamp(28px, 7vw, 46px);
+      font-weight: 1000;
+      letter-spacing: 1.8px;
+      color: var(--gold);
+      line-height: 1.05;
+    }
     .reg-box {
-      width: 100%; max-width: 420px; background: var(--panel); border: 1px solid var(--border);
-      border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 9px; text-align: left;
+      width: 100%;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
     }
-    .reg-row { display: grid; grid-template-columns: 1.5fr 1fr; gap: 8px; }
-    .reg-label { font-size: 11px; color: var(--muted); font-weight: 700; margin-bottom: 3px; }
+    .reg-title {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--gold);
+    }
+    .reg-row {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 8px;
+    }
+    .reg-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
     .reg-input {
-      width: 100%; padding: 10px 12px; border-radius: 11px;
-      border: 1px solid rgba(56, 189, 248, 0.45); background: #050814; color: #fff;
-      font-size: 13px; font-weight: 700; user-select: text; -webkit-user-select: text;
+      width: 100%;
+      min-height: 42px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      background: #050814;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      user-select: text;
+      -webkit-user-select: text;
+      touch-action: manipulation;
     }
-    .splash-card { max-width: 420px; font-size: 11px; color: var(--muted); line-height: 1.45; }
-    .splash-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 4px; }
-    #btnPlay { padding: 13px 30px; border: none; border-radius: 14px; background: linear-gradient(135deg, #f59e0b, #eab308); color: #090d1a; font-size: 15px; font-weight: 1000; cursor: pointer; }
-    #btnQuickOffline { padding: 13px 18px; border-radius: 14px; border: 1px solid rgba(56, 189, 248, 0.45); background: rgba(15, 23, 42, 0.9); color: var(--cyan); font-size: 12px; font-weight: 900; cursor: pointer; }
+    .splash-card {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .splash-actions {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+    #btnPlay {
+      flex: 1 1 200px;
+      min-height: 46px;
+      padding: 12px 22px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #f59e0b, #eab308);
+      color: #090d1a;
+      font-size: 14px;
+      font-weight: 1000;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    #btnQuickOffline {
+      flex: 0 1 auto;
+      min-height: 46px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      background: rgba(15, 23, 42, 0.92);
+      color: var(--cyan);
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
 
     /* HUD */
     .hud-tl {
       position: fixed;
       top: calc(10px + env(safe-area-inset-top));
       left: calc(10px + env(safe-area-inset-left));
-      z-index: 14; pointer-events: none;
-      max-width: min(265px, calc(100vw - 165px));
+      z-index: 14;
+      pointer-events: none;
+      max-width: min(260px, calc(100vw - 165px));
     }
-    .card { background: var(--panel); border: 1px solid rgba(56, 189, 248, 0.32); border-radius: 12px; padding: 8px 11px; box-shadow: 0 10px 26px rgba(0,0,0,0.45); }
+    .card {
+      background: var(--panel);
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      border-radius: 12px;
+      padding: 8px 11px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    }
     .money { font-size: 15px; font-weight: 900; color: var(--green); }
     .meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
     .stars { font-size: 12px; color: var(--gold); letter-spacing: 2px; margin-top: 4px; font-weight: 900; }
     .bars { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
-    .bar { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.14); overflow: hidden; }
+    .bar { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
     .bar-hp { height: 100%; width: 100%; background: linear-gradient(90deg, #ef4444, #22c55e); }
     .bar-n2o { height: 100%; width: 100%; background: linear-gradient(90deg, #0284c7, #38bdf8); }
 
@@ -79,46 +201,100 @@
       position: fixed;
       top: calc(10px + env(safe-area-inset-top));
       right: calc(10px + env(safe-area-inset-right));
-      z-index: 16; display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+      z-index: 16;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
       max-width: calc(100vw - 24px);
     }
-    #minimap { width: 112px; height: 112px; border-radius: 16px; border: 2px solid rgba(251, 191, 36, 0.55); background: rgba(5, 8, 20, 0.92); pointer-events: none; }
-    .top-btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: 235px; }
-    .tbtn { border: 1px solid rgba(255,255,255,0.22); border-radius: 9px; background: rgba(15, 23, 42, 0.92); color: #fff; font-size: 10px; font-weight: 800; padding: 5px 8px; cursor: pointer; }
+    #minimap {
+      width: 110px;
+      height: 110px;
+      border-radius: 16px;
+      border: 2px solid rgba(251, 191, 36, 0.55);
+      background: rgba(5, 8, 20, 0.92);
+      pointer-events: none;
+    }
+    .top-btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: 230px; }
+    .tbtn {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 9px;
+      background: rgba(15, 23, 42, 0.92);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 5px 8px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
     .tbtn.on { background: var(--green); color: #050814; border-color: #bbf7d0; }
 
     #statusBanner {
-      display: none; position: fixed; top: 144px; left: 50%; transform: translateX(-50%); z-index: 26;
-      background: rgba(15, 23, 42, 0.96); border: 2px solid var(--rose); color: #fecdd3;
-      padding: 8px 14px; border-radius: 14px; font-size: 12px; font-weight: 900; text-align: center;
+      display: none;
+      position: fixed;
+      top: calc(144px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 26;
+      background: rgba(15, 23, 42, 0.96);
+      border: 2px solid var(--rose);
+      color: #fecdd3;
+      padding: 8px 14px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 900;
+      text-align: center;
     }
     #statusBanner.hide-mode { border-color: var(--cyan); color: #bae6fd; }
     #statusBanner.show { display: block; }
 
-    /* Safe-area controls */
+    /* Controls */
     #joy {
       position: fixed;
-      bottom: calc(18px + env(safe-area-inset-bottom));
+      bottom: calc(16px + env(safe-area-inset-bottom));
       left: calc(14px + env(safe-area-inset-left));
-      width: 116px; height: 116px; border-radius: 50%;
-      background: rgba(15, 23, 42, 0.56); border: 2px solid rgba(56, 189, 248, 0.48);
-      touch-action: none; z-index: 16;
+      width: 114px;
+      height: 114px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.56);
+      border: 2px solid rgba(56, 189, 248, 0.48);
+      touch-action: none;
+      z-index: 16;
     }
     #stick {
-      position: absolute; left: 34px; top: 34px; width: 48px; height: 48px; border-radius: 50%;
+      position: absolute;
+      left: 33px;
+      top: 33px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
       background: radial-gradient(circle at 30% 30%, #fef08a, #f59e0b);
     }
     #pad {
       position: fixed;
-      bottom: calc(18px + env(safe-area-inset-bottom));
+      bottom: calc(16px + env(safe-area-inset-bottom));
       right: calc(14px + env(safe-area-inset-right));
-      z-index: 16; display: grid; grid-template-columns: repeat(2, 74px); gap: 7px;
-      max-width: 160px; touch-action: none;
+      z-index: 16;
+      display: grid;
+      grid-template-columns: repeat(2, 72px);
+      gap: 7px;
+      max-width: 156px;
+      touch-action: none;
     }
     .act {
-      height: 46px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.24);
-      background: rgba(15, 23, 42, 0.92); color: #fff; font-weight: 900; font-size: 10px;
-      display: flex; align-items: center; justify-content: center; text-align: center;
+      height: 46px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(15, 23, 42, 0.92);
+      color: #fff;
+      font-weight: 900;
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      touch-action: manipulation;
     }
     .act.fire { background: linear-gradient(135deg, #dc2626, #ea580c); }
     .act.wep { background: linear-gradient(135deg, #7c3aed, #4f46e5); }
@@ -128,43 +304,104 @@
     .act.jump { background: #15803d; }
 
     /* Modal */
-    #modal { display: none; position: fixed; inset: 0; z-index: 35; background: rgba(2, 6, 23, 0.84); align-items: center; justify-content: center; padding: 16px; }
+    #modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 35;
+      background: rgba(2, 6, 23, 0.84);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
     #modal.open { display: flex; }
-    .mbox { width: 100%; max-width: 440px; background: #0b1226; border: 1px solid rgba(56, 189, 248, 0.42); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; max-height: 82vh; overflow-y: auto; }
+    .mbox {
+      width: 100%;
+      max-width: 440px;
+      background: #0b1226;
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 82vh;
+      overflow-y: auto;
+    }
     .mhead { display: flex; justify-content: space-between; align-items: center; font-weight: 900; color: var(--gold); }
     .mgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .mitem { border: 1px solid rgba(255,255,255,0.18); border-radius: 11px; background: #111b36; color: var(--text); padding: 10px; font-size: 12px; font-weight: 800; text-align: left; cursor: pointer; }
+    .mitem {
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 11px;
+      background: #111b36;
+      color: var(--text);
+      padding: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: left;
+      cursor: pointer;
+    }
     .mitem.active { border-color: var(--gold); background: rgba(251, 191, 36, 0.16); }
-    input.ws-input { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid rgba(56,189,248,0.4); background: #050814; color: #fff; font-size: 12px; }
+    input.ws-input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: #050814;
+      color: #fff;
+      font-size: 12px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
 
-    #toast { position: fixed; top: 192px; left: 50%; transform: translateX(-50%); z-index: 30; background: rgba(2, 6, 23, 0.95); border: 1px solid var(--gold); color: #fef08a; padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 800; opacity: 0; transition: opacity 0.2s; pointer-events: none; white-space: nowrap; }
+    #toast {
+      position: fixed;
+      top: calc(190px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      background: rgba(2, 6, 23, 0.95);
+      border: 1px solid var(--gold);
+      color: #fef08a;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      opacity: 0;
+      transition: opacity 0.2s;
+      pointer-events: none;
+      white-space: nowrap;
+    }
     #toast.show { opacity: 1; }
   </style>
 </head>
 <body>
   <div id="splash">
-    <div class="sub">Midtown NYC • 720p • Open World</div>
-    <div class="logo">SavelIlya siti</div>
+    <div class="splash-inner">
+      <div class="sub">Midtown NYC • 720p • Open World</div>
+      <div class="logo">SavelIlya siti</div>
 
-    <div class="reg-box">
-      <div class="reg-row">
-        <div>
-          <div class="reg-label">Ник игрока</div>
-          <input id="regNick" class="reg-input" type="text" maxlength="18" placeholder="Например: SavelyPro" />
+      <div class="reg-box">
+        <div class="reg-title">Регистрация игрока</div>
+        <div class="reg-row">
+          <div>
+            <div class="reg-label">Ник</div>
+            <input id="regNick" class="reg-input" type="text" maxlength="18" placeholder="SavelyPro" autocomplete="nickname" />
+          </div>
+          <div>
+            <div class="reg-label">Сколько лет</div>
+            <input id="regAge" class="reg-input" type="number" min="7" max="99" placeholder="16" inputmode="numeric" />
+          </div>
         </div>
-        <div>
-          <div class="reg-label">Сколько лет</div>
-          <input id="regAge" class="reg-input" type="number" min="7" max="99" placeholder="16" />
+        <div class="splash-card">
+          Алихан — женский персонаж (изящный силуэт, длинные волосы). Персонажи собраны из капсул и сфер, машины оснащены 4 вращающимися колёсами.
         </div>
       </div>
-      <div class="splash-card">
-        Алихан — женский персонаж (изящный силуэт, длинные волосы). Все люди собраны из анатомических капсул и сфер, машины оснащены вращающимися колёсами.
-      </div>
-    </div>
 
-    <div class="splash-actions">
-      <button id="btnPlay" type="button">РЕГИСТРАЦИЯ И ВХОД</button>
-      <button id="btnQuickOffline" type="button">БЫСТРЫЙ СТАРТ</button>
+      <div class="splash-actions">
+        <button id="btnPlay" type="button">ЗАРЕГИСТРИРОВАТЬСЯ И ВОЙТИ</button>
+        <button id="btnQuickOffline" type="button">БЫСТРЫЙ СТАРТ</button>
+      </div>
     </div>
   </div>
 
@@ -188,7 +425,7 @@
   </div>
 
   <div class="hud-tr">
-    <canvas id="minimap" width="112" height="112"></canvas>
+    <canvas id="minimap" width="110" height="110"></canvas>
     <div class="top-btns">
       <button class="tbtn" id="btnQuests">МИССИИ</button>
       <button class="tbtn" id="btnGarage">ГАРАЖ</button>
@@ -234,7 +471,7 @@
       roadStep: 80,
       netTickMs: 140,
       defaultWs: 'wss://echo.websocket.events',
-      saveKey: 'savelilya_siti_nyc_v2',
+      saveKey: 'savelilya_siti_nyc_v3',
       prisonSecondsByStar: { 1: 300, 2: 360, 3: 420, 4: 480, 5: 600 },
       hideSecondsRequired: 120
     };
@@ -320,4 +557,224 @@
 
     // Textures
     function makeTex(drawFn, repX, repY) {
-      const c = document.createElement('canvas'); c.width = 2
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+      drawFn(c.getContext('2d'));
+      const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repX || 1, repY || 1);
+      return t;
+    }
+
+    const TEX = {
+      avenue: makeTex(g => {
+        g.fillStyle = '#2d323b'; g.fillRect(0, 0, 256, 256);
+        g.fillStyle = '#646a73'; g.fillRect(0, 0, 256, 30); g.fillRect(0, 226, 256, 30);
+        g.fillStyle = '#facc15'; for (let x = 8; x < 256; x += 48) g.fillRect(x, 125, 28, 6);
+      }, 18, 18),
+      tower: makeTex(g => {
+        g.fillStyle = '#1b2636'; g.fillRect(0, 0, 256, 256);
+        for (let r = 0; r < 12; r++) for (let c = 0; c < 8; c++) {
+          const lit = ((r * 7 + c * 13) % 5) === 0;
+          g.fillStyle = lit ? '#fde68a' : '#38bdf8';
+          g.globalAlpha = lit ? 0.85 : 0.22;
+          g.fillRect(10 + c * 30, 8 + r * 20, 18, 12);
+        }
+        g.globalAlpha = 1;
+      }, 1, 3),
+      floor: makeTex(g => {
+        g.fillStyle = '#6e4c32'; g.fillRect(0, 0, 256, 256);
+        g.strokeStyle = '#3f2818'; for (let y = 0; y < 256; y += 16) { g.beginPath(); g.moveTo(0, y); g.lineTo(256, y); g.stroke(); }
+      }, 4, 4)
+    };
+
+    // Midtown NYC World + Central Park
+    const streetGroup = new THREE.Group(); scene.add(streetGroup);
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(GAME_CONFIG.worldSize, GAME_CONFIG.worldSize), new THREE.MeshStandardMaterial({ map: TEX.avenue, roughness: 0.9 }));
+    ground.rotation.x = -Math.PI / 2; streetGroup.add(ground);
+
+    const park = new THREE.Mesh(new THREE.PlaneGeometry(76, 148), new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.95 }));
+    park.rotation.x = -Math.PI / 2; park.position.set(0, 0.08, 0); streetGroup.add(park);
+
+    const buildingsData = [], doors = [];
+    const step = GAME_CONFIG.roadStep;
+    const towerMat = new THREE.MeshStandardMaterial({ map: TEX.tower, roughness: 0.45, metalness: 0.25 });
+    const crownMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+
+    for (let gx = -3; gx <= 3; gx++) {
+      for (let gz = -3; gz <= 3; gz++) {
+        const bx = gx * step, bz = gz * step;
+        if (gx === 0 && Math.abs(gz) <= 1) continue;
+        const seed = Math.abs(gx * 41 + gz * 23);
+        const h = 48 + (seed % 85);
+        const tower = new THREE.Mesh(new THREE.BoxGeometry(28, h, 28), towerMat);
+        tower.position.set(bx, h / 2, bz); streetGroup.add(tower);
+        if (h > 95) {
+          const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 1.2, 22, 6), crownMat);
+          spire.position.set(bx, h + 11, bz); streetGroup.add(spire);
+        }
+        buildingsData.push({ x: bx, z: bz, w: 28, d: 28 });
+        if (seed % 3 === 0) {
+          const dz = bz + 16.5;
+          const marker = new THREE.Mesh(new THREE.ConeGeometry(1.5, 3.0, 4), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+          marker.rotation.x = Math.PI; marker.position.set(bx, 3.6, dz); streetGroup.add(marker);
+          doors.push({ x: bx, z: dz, returnX: bx, returnZ: bz + 20, label: `Апартаменты ${gx},${gz}`, marker });
+        }
+      }
+    }
+
+    // Interiors
+    const interiorGroup = new THREE.Group(); interiorGroup.visible = false; scene.add(interiorGroup);
+    const iFloor = new THREE.Mesh(new THREE.PlaneGeometry(34, 34), new THREE.MeshStandardMaterial({ map: TEX.floor }));
+    iFloor.rotation.x = -Math.PI / 2; interiorGroup.add(iFloor);
+
+    const prisonGroup = new THREE.Group(); prisonGroup.visible = false; scene.add(prisonGroup);
+    const pFloor = new THREE.Mesh(new THREE.PlaneGeometry(36, 36), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+    pFloor.rotation.x = -Math.PI / 2; prisonGroup.add(pFloor);
+
+    // Organic Human Models
+    function makeLimb(radius, len, mat) {
+      if (THREE.CapsuleGeometry) return new THREE.Mesh(new THREE.CapsuleGeometry(radius, len, 6, 10), mat);
+      const g = new THREE.Group();
+      const cyl = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, len, 10), mat);
+      const s1 = new THREE.Mesh(new THREE.SphereGeometry(radius, 10, 8), mat); s1.position.y = len / 2;
+      const s2 = s1.clone(); s2.position.y = -len / 2;
+      g.add(cyl, s1, s2);
+      return g;
+    }
+
+    function buildGunMesh(id) {
+      const g = new THREE.Group();
+      const metal = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.8, roughness: 0.25 });
+      if (id === 'pistol') g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.85, 8), metal));
+      else if (id === 'shotgun') g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 1.65, 8), metal));
+      else if (id === 'ak') g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 1.55, 8), metal));
+      return g;
+    }
+
+    function makeHuman(cfg) {
+      const isFemale = cfg.gender === 'F';
+      const g = new THREE.Group();
+      const sMat = new THREE.MeshStandardMaterial({ color: cfg.skin, roughness: 0.65 });
+      const tMat = new THREE.MeshStandardMaterial({ color: cfg.shirt, roughness: 0.55 });
+      const pMat = new THREE.MeshStandardMaterial({ color: cfg.pants || 0x1e293b, roughness: 0.7 });
+      const hMat = new THREE.MeshStandardMaterial({ color: cfg.hair || 0x111827, roughness: 0.8 });
+
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(isFemale ? 0.19 : 0.24, isFemale ? 0.22 : 0.27, 0.34, 10), sMat);
+      neck.position.y = 3.24; g.add(neck);
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(isFemale ? 0.48 : 0.52, 14, 12), sMat);
+      head.scale.set(0.92, 1.08, 0.96); head.position.y = 3.78; g.add(head);
+
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+      const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 8), eyeMat); eyeL.position.set(-0.18, 3.82, 0.44);
+      const eyeR = eyeL.clone(); eyeR.position.x = 0.18; g.add(eyeL, eyeR);
+
+      const hairCap = new THREE.Mesh(new THREE.SphereGeometry(isFemale ? 0.53 : 0.54, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.62), hMat);
+      hairCap.position.y = 3.85; g.add(hairCap);
+      if (isFemale) {
+        const hairBack = makeLimb(0.28, 1.15, hMat);
+        hairBack.position.set(0, 3.32, -0.34); hairBack.rotation.x = 0.18; g.add(hairBack);
+      }
+
+      const chest = makeLimb(isFemale ? 0.46 : 0.58, isFemale ? 0.72 : 0.86, tMat);
+      chest.scale.set(isFemale ? 1.02 : 1.18, 1, 0.76); chest.position.y = 2.66; g.add(chest);
+
+      const hips = new THREE.Mesh(new THREE.SphereGeometry(isFemale ? 0.52 : 0.48, 12, 10), pMat);
+      hips.scale.set(isFemale ? 1.08 : 0.98, 0.72, 0.82); hips.position.y = 1.94; g.add(hips);
+
+      const armSpread = isFemale ? 0.68 : 0.84;
+      const armL = makeLimb(isFemale ? 0.15 : 0.19, 0.92, sMat); armL.position.set(-armSpread, 2.46, 0);
+      const armR = makeLimb(isFemale ? 0.15 : 0.19, 0.92, sMat); armR.position.set(armSpread, 2.46, 0);
+      const gunSlot = new THREE.Group(); gunSlot.position.set(0, -0.52, 0.35); armR.add(gunSlot);
+      g.add(armL, armR);
+
+      const legSpread = isFemale ? 0.25 : 0.31;
+      const legL = makeLimb(isFemale ? 0.18 : 0.22, 1.15, pMat); legL.position.set(-legSpread, 0.96, 0);
+      const legR = makeLimb(isFemale ? 0.18 : 0.22, 1.15, pMat); legR.position.set(legSpread, 0.96, 0);
+      g.add(legL, legR);
+
+      g.userData = { armL, armR, legL, legR, gunSlot, gunId: '' };
+      return g;
+    }
+
+    function makeCar(col, isPolice) {
+      const g = new THREE.Group();
+      const b = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.05, 6.2), new THREE.MeshStandardMaterial({ color: col, roughness: 0.35 }));
+      b.position.y = 1.08; g.add(b);
+      const c = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.92, 2.9), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+      c.position.set(0, 1.92, -0.2); g.add(c);
+      if (isPolice) {
+        const siren = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.32, 0.5), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+        siren.position.set(0, 2.5, -0.2); g.add(siren);
+      }
+      const tireMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.9 });
+      const rimMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.7, roughness: 0.25 });
+      const wheels = [];
+      for (const [wx, wz] of [[-1.68, 2.0], [1.68, 2.0], [-1.68, -2.0], [1.68, -2.0]]) {
+        const wg = new THREE.Group();
+        const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.48, 16), tireMat); tire.rotation.z = Math.PI / 2;
+        const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.52, 10), rimMat); rim.rotation.z = Math.PI / 2;
+        wg.add(tire, rim); wg.position.set(wx, 0.66, wz); g.add(wg); wheels.push(wg);
+      }
+      g.userData.wheels = wheels;
+      return g;
+    }
+
+    const cars = [];
+    for (let i = 0; i < COMMON_META.cars.length; i++) {
+      const cfg = COMMON_META.cars[i];
+      const m = makeCar(cfg.color, false);
+      const x = -22 + i * 14, z = 40; m.position.set(x, 0, z); streetGroup.add(m);
+      cars.push({ id: cfg.id, name: cfg.name, speedMax: cfg.speed, x, z, yaw: 0, speed: 0, mesh: m });
+    }
+
+    const traffic = [];
+    const lanes = [-200, -120, -40, 40, 120, 200];
+    for (let i = 0; i < 20; i++) {
+      const horizontal = i % 2 === 0;
+      const lane = lanes[i % lanes.length];
+      const x = horizontal ? -240 + (i * 37) % 480 : lane;
+      const z = horizontal ? lane : -240 + (i * 41) % 480;
+      const yaw = horizontal ? (i % 4 < 2 ? Math.PI / 2 : -Math.PI / 2) : (i % 4 < 2 ? 0 : Math.PI);
+      const col = i % 3 === 0 ? 0xfacc15 : [0x38bdf8, 0xf43f5e, 0x94a3b8][i % 3];
+      const mesh = makeCar(col, false); mesh.position.set(x, 0, z); mesh.rotation.y = yaw; streetGroup.add(mesh);
+      traffic.push({ x, z, yaw, speed: 0.72 + (i % 3) * 0.18, turnCooldown: 0, mesh });
+    }
+
+    const policeCars = [];
+    for (let i = 0; i < 4; i++) {
+      const m = makeCar(0x0f172a, true); m.visible = false; streetGroup.add(m);
+      policeCars.push({ x: 160 + i * 20, z: -160, yaw: 0, active: false, mesh: m });
+    }
+
+    const npcs = [];
+    for (let i = 0; i < 16; i++) {
+      const cfg = COMMON_META.peds[i % COMMON_META.peds.length];
+      const m = makeHuman(cfg);
+      const x = -160 + (i % 6) * 64, z = -120 + Math.floor(i / 6) * 90;
+      m.position.set(x, 0, z); streetGroup.add(m);
+      npcs.push({ x, z, yaw: Math.random() * Math.PI * 2, hp: 100, alive: true, hostile: false, t: i * 0.8, mesh: m });
+    }
+
+    const quests = [
+      { title: 'Проехать через Central Park', x: 0, z: 0, reward: 350, done: false },
+      { title: 'Доставка в East Midtown', x: 240, z: 40, reward: 450, done: false },
+      { title: 'Северный проспект', x: -160, z: -240, reward: 400, done: false }
+    ];
+    let activeQuest = 0;
+    const qMarker = new THREE.Mesh(new THREE.ConeGeometry(2.4, 5.5, 4), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+    qMarker.rotation.x = Math.PI; qMarker.position.set(quests[0].x, 6, quests[0].z); streetGroup.add(qMarker);
+
+    const state = {
+      nick: 'Игрок', age: 16,
+      heroIdx: 0, carIdx: 0, money: 500, hp: 100, n2o: 100,
+      wanted: 0, hideTimer: 0, prisonSeconds: 0, inPrison: false,
+      wepIdx: 0, camMode: 0, timeIdx: 0, radioIdx: 0,
+      x: 0, z: 32, y: 0, vy: 0, yaw: 0, camYaw: Math.PI,
+      jx: 0, jy: 0, nitro: false, inCarIdx: -1, insideDoor: null,
+      cooldown: 0, atkT: 0, walkT: 0,
+      wsUrl: GAME_CONFIG.defaultWs, ws: null, remotePlayers: new Map()
+    };
+
+    try {
+      const raw = localStorage.getItem(GAME_CONFIG.saveKey);
+      if (raw) {
+        const d = JSON
