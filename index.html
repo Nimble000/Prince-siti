@@ -49,7 +49,7 @@
     /* HUD */
     .hud-tl {
       position: fixed; top: 10px; left: 10px; z-index: 15; pointer-events: none;
-      display: flex; flex-direction: column; gap: 6px; max-width: 265px;
+      display: flex; flex-direction: column; gap: 6px; max-width: 270px;
     }
     .panel {
       background: rgba(9, 14, 28, 0.84); border: 1px solid rgba(251, 191, 36, 0.35);
@@ -131,9 +131,8 @@
     <div class="logo-sub">Grove & Neon District</div>
     <div class="logo-main">SAVELY CITY</div>
     <div class="splash-card">
-      3D-район в стиле San Andreas (720p): дома с жёлтыми маркерами входа, уличные герои,
-      посадка в авто, драки и перестрелки с NPC.<br/>
-      Управление: <b>стрелки D-pad</b> или <b>WASD / Arrows</b> + геймпад.
+      3D-район в стиле San Andreas (720p): текстуры дорог и тротуаров, деревья, дома с жёлтыми маркерами,
+      камеры от 1-го, 2-го и 3-го лица, посадка в авто, драки и перестрелки с NPC.
     </div>
     <button id="btnStart">ВОЙТИ В ГОРОД</button>
   </div>
@@ -144,7 +143,7 @@
   <div class="hud-tl">
     <div class="panel">
       <div class="hero-name" id="heroTitle">Илья (Grove)</div>
-      <div class="meta" id="heroMeta">720p • Пешком • Кулак • $250</div>
+      <div class="meta" id="heroMeta">720p • 3-е лицо • Кулак • $250</div>
       <div class="hp-bar"><div class="hp-fill" id="hpFill"></div></div>
       <div class="meta" id="wantedMeta">Розыск: ☆☆☆☆☆ • NPC: 8</div>
     </div>
@@ -231,10 +230,10 @@
     const stage = document.getElementById('stage');
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x5b7c99);
-    scene.fog = new THREE.FogExp2(0x5b7c99, 0.0055);
+    scene.fog = new THREE.FogExp2(0x5b7c99, 0.0052);
 
     const sz = calcSize();
-    const camera = new THREE.PerspectiveCamera(56, sz.w / sz.h, 0.4, 420);
+    const camera = new THREE.PerspectiveCamera(58, sz.w / sz.h, 0.25, 440);
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(1);
     renderer.setSize(sz.w, sz.h, false);
@@ -253,14 +252,50 @@
     addEventListener('resize', layout720p);
     layout720p();
 
-    scene.add(new THREE.HemisphereLight(0xdbeafe, 0x3f2e21, 1.25));
-    const sun = new THREE.DirectionalLight(0xfff1d6, 1.45);
-    sun.position.set(60, 110, 50);
+    scene.add(new THREE.HemisphereLight(0xdbeafe, 0x3f2e21, 1.28));
+    const sun = new THREE.DirectionalLight(0xfff1d6, 1.5);
+    sun.position.set(60, 115, 50);
     sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
     scene.add(sun);
 
-    // Процедурные текстуры для домов в стиле SA
+    // Процедурные текстуры: дороги, тротуары, сайдинг, крыша, лицо
+    function makeRoadTex() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const g = c.getContext('2d');
+      g.fillStyle = '#3b4048';
+      g.fillRect(0, 0, 512, 512);
+      // Зерно асфальта
+      for (let i = 0; i < 4200; i++) {
+        const x = (i * 73) % 512;
+        const y = (i * 137) % 512;
+        g.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.09)';
+        g.fillRect(x, y, 2, 2);
+      }
+      // Тротуар по краям квартала
+      g.fillStyle = '#736d64';
+      g.fillRect(0, 0, 512, 76);
+      g.fillRect(0, 436, 512, 76);
+      g.fillStyle = '#9b9488';
+      g.fillRect(0, 72, 512, 8);
+      g.fillRect(0, 432, 512, 8);
+      // Разметка полос
+      g.fillStyle = '#eab308';
+      for (let x = 16; x < 512; x += 64) {
+        g.fillRect(x, 252, 36, 8);
+      }
+      // Зебра перехода
+      g.fillStyle = '#e2e8f0';
+      for (let y = 96; y < 420; y += 44) {
+        g.fillRect(228, y, 56, 22);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(9, 9);
+      return tex;
+    }
+
     function makeSidingTex() {
       const c = document.createElement('canvas');
       c.width = 256; c.height = 256;
@@ -273,7 +308,6 @@
         g.fillStyle = 'rgba(0,0,0,0.28)';
         g.fillRect(0, y + 14, 256, 2);
       }
-      // Окна 2-го этажа
       g.fillStyle = '#1b2631';
       g.fillRect(36, 48, 56, 48);
       g.fillRect(164, 48, 56, 48);
@@ -281,7 +315,6 @@
       g.lineWidth = 4;
       g.strokeRect(36, 48, 56, 48);
       g.strokeRect(164, 48, 56, 48);
-      // Нижняя веранда / гараж
       g.fillStyle = '#4a3828';
       g.fillRect(24, 152, 86, 88);
       g.fillStyle = '#22303c';
@@ -295,9 +328,35 @@
       const g = c.getContext('2d');
       g.fillStyle = '#3b332f';
       g.fillRect(0, 0, 128, 128);
-      g.strokeStyle = 'rgba(255,255,255,0.08)';
+      g.strokeStyle = 'rgba(255,255,255,0.09)';
       for (let y = 0; y < 128; y += 8) {
         g.beginPath(); g.moveTo(0, y); g.lineTo(128, y); g.stroke();
+      }
+      return new THREE.CanvasTexture(c);
+    }
+
+    function makeBarkTex() {
+      const c = document.createElement('canvas');
+      c.width = 64; c.height = 128;
+      const g = c.getContext('2d');
+      g.fillStyle = '#4b3626';
+      g.fillRect(0, 0, 64, 128);
+      g.fillStyle = '#2e2016';
+      for (let x = 0; x < 64; x += 8) g.fillRect(x, 0, 3, 128);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function makeLeafTex() {
+      const c = document.createElement('canvas');
+      c.width = 128; c.height = 128;
+      const g = c.getContext('2d');
+      g.fillStyle = '#2d5a27';
+      g.fillRect(0, 0, 128, 128);
+      for (let i = 0; i < 240; i++) {
+        const x = (i * 29) % 128;
+        const y = (i * 53) % 128;
+        g.fillStyle = i % 3 === 0 ? '#4d7c0f' : i % 2 === 0 ? '#166534' : '#3f6212';
+        g.beginPath(); g.arc(x, y, 7, 0, Math.PI * 2); g.fill();
       }
       return new THREE.CanvasTexture(c);
     }
@@ -310,7 +369,6 @@
       g.fillRect(0, 0, 128, 128);
       g.fillStyle = hairHex;
       g.fillRect(0, 0, 128, 28);
-      g.fillStyle = hairHex;
       g.fillRect(22, 46, 28, 7);
       g.fillRect(78, 46, 28, 7);
       g.fillStyle = '#f8fafc';
@@ -326,25 +384,25 @@
       return new THREE.CanvasTexture(c);
     }
 
+    const roadTex = makeRoadTex();
     const sidingTex = makeSidingTex();
     const roofTex = makeRoofTex();
+    const barkTex = makeBarkTex();
+    const leafTex = makeLeafTex();
 
-    // Земля и дороги
+    // Дорожное полотно с текстурой
     const ground = new THREE.Mesh(
       new THREE.PlaneGeometry(460, 460),
-      new THREE.MeshStandardMaterial({ color: 0x5c5852, roughness: 0.92 })
+      new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.9 })
     );
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
     scene.add(ground);
 
-    const grid = new THREE.GridHelper(460, 26, 0x334155, 0x3f3c38);
-    grid.position.y = 0.05;
-    scene.add(grid);
-
-    // Дома в стиле CJ / San Andreas + жёлтые маркеры
+    // Коллизии
     const colliders = [];
     const markers = [];
+
     function createSAHouse(x, z, yaw) {
       const house = new THREE.Group();
       const wallMat = new THREE.MeshStandardMaterial({ map: sidingTex, roughness: 0.8 });
@@ -362,7 +420,6 @@
       roof.castShadow = true;
       house.add(roof);
 
-      // Забор спереди
       const fence = new THREE.Mesh(
         new THREE.BoxGeometry(19, 2.2, 0.5),
         new THREE.MeshStandardMaterial({ color: 0x4b3b2c, roughness: 0.9 })
@@ -370,7 +427,6 @@
       fence.position.set(0, 1.1, 8.2);
       house.add(fence);
 
-      // Жёлтый маркер входа (как в GTA SA)
       const marker = new THREE.Mesh(
         new THREE.ConeGeometry(1.4, 2.8, 4),
         new THREE.MeshBasicMaterial({ color: 0xfacc15 })
@@ -394,7 +450,38 @@
     ];
     for (const [x, z, yaw] of spots) createSAHouse(x, z, yaw);
 
-    // Оружие в руке (4 типа)
+    // Деревья вдоль кварталов
+    const trunkMat = new THREE.MeshStandardMaterial({ map: barkTex, roughness: 0.92 });
+    const leafMat = new THREE.MeshStandardMaterial({ map: leafTex, roughness: 0.85 });
+    function createTree(x, z, scale) {
+      const t = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.85, 5.2, 7), trunkMat);
+      trunk.position.y = 2.6;
+      trunk.castShadow = true;
+      t.add(trunk);
+
+      const crown1 = new THREE.Mesh(new THREE.DodecahedronGeometry(3.6, 1), leafMat);
+      crown1.position.y = 6.8;
+      crown1.castShadow = true;
+      const crown2 = new THREE.Mesh(new THREE.DodecahedronGeometry(2.5, 1), leafMat);
+      crown2.position.set(1.6, 5.6, 1.1);
+      crown2.castShadow = true;
+      t.add(crown1, crown2);
+
+      t.position.set(x, 0, z);
+      t.scale.setScalar(scale);
+      scene.add(t);
+      colliders.push({ x, z, r: 1.4 * scale });
+    }
+
+    const treeCoords = [
+      [-18, -12, 1.0], [18, -12, 1.15], [-18, 22, 0.95], [18, 22, 1.1],
+      [-54, -24, 1.2], [54, -24, 0.9], [-54, 34, 1.1], [54, 34, 1.25],
+      [-92, 12, 1.05], [92, -12, 1.15], [0, 62, 1.2], [0, -68, 1.0]
+    ];
+    for (const [x, z, s] of treeCoords) createTree(x, z, s);
+
+    // Оружие
     const WEAPONS = [
       { id: 'fist', name: 'Кулак', dmg: 35, delay: 15, range: 4.8 },
       { id: 'pistol', name: 'Пистолет', dmg: 45, delay: 12, pellets: 1, spread: 0.02 },
@@ -406,26 +493,22 @@
       const g = new THREE.Group();
       const metal = new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.75, roughness: 0.3 });
       const wood = new THREE.MeshStandardMaterial({ color: 0x7c3f1d, roughness: 0.7 });
-      if (id === 'pistol') {
-        const m = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.25, 0.85), metal);
-        g.add(m);
-      } else if (id === 'shotgun') {
-        const m = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.26, 1.65), metal);
+      if (id === 'pistol') g.add(new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.25, 0.85), metal));
+      else if (id === 'shotgun') {
+        g.add(new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.26, 1.65), metal));
         const s = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.24, 0.6), wood);
-        s.position.z = -0.7;
-        g.add(m, s);
+        s.position.z = -0.7; g.add(s);
       } else if (id === 'ak') {
-        const m = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.3, 1.55), metal);
+        g.add(new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.3, 1.55), metal));
         const mag = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.55, 0.28), metal);
         mag.position.set(0, -0.32, 0.2);
         const stock = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.32, 0.65), wood);
-        stock.position.z = -0.85;
-        g.add(m, mag, stock);
+        stock.position.z = -0.85; g.add(mag, stock);
       }
       return g;
     }
 
-    // Персонаж в стиле CJ / SA (майка, атлетичные плечи, лицо, джинсы)
+    // Персонаж
     function createSAPerson(cfg) {
       const root = new THREE.Group();
       const mSkin = new THREE.MeshStandardMaterial({ color: cfg.skin, roughness: 0.62 });
@@ -437,13 +520,10 @@
       hip.position.y = 1.68;
       root.add(hip);
 
-      // Широкий торс в майке
       const torso = new THREE.Mesh(new THREE.BoxGeometry(1.38, 1.48, 0.72), mTank);
-      torso.position.y = 0.74;
-      torso.castShadow = true;
+      torso.position.y = 0.74; torso.castShadow = true;
       hip.add(torso);
 
-      // Голова с лицом
       const headGroup = new THREE.Group();
       headGroup.position.set(0, 2.02, 0.05);
       hip.add(headGroup);
@@ -458,41 +538,31 @@
       head.castShadow = true;
       headGroup.add(head);
 
-      // Руки с дельтами
       const armL = new THREE.Group();
       armL.position.set(-0.92, 1.32, 0);
       const armLMesh = new THREE.Mesh(new THREE.BoxGeometry(0.44, 1.28, 0.44), mSkin);
-      armLMesh.position.y = -0.54;
-      armLMesh.castShadow = true;
-      armL.add(armLMesh);
-      hip.add(armL);
+      armLMesh.position.y = -0.54; armLMesh.castShadow = true;
+      armL.add(armLMesh); hip.add(armL);
 
       const armR = new THREE.Group();
       armR.position.set(0.92, 1.32, 0);
       const armRMesh = new THREE.Mesh(new THREE.BoxGeometry(0.44, 1.28, 0.44), mSkin);
-      armRMesh.position.y = -0.54;
-      armRMesh.castShadow = true;
+      armRMesh.position.y = -0.54; armRMesh.castShadow = true;
       armR.add(armRMesh);
 
       const gunSlot = new THREE.Group();
       gunSlot.position.set(0, -1.06, 0.42);
-      armR.add(gunSlot);
-      hip.add(armR);
+      armR.add(gunSlot); hip.add(armR);
 
-      // Ноги в джинсах
       const legL = new THREE.Group();
       legL.position.set(-0.34, 1.68, 0);
       const legLMesh = new THREE.Mesh(new THREE.BoxGeometry(0.48, 1.64, 0.52), mPants);
-      legLMesh.position.y = -0.82;
-      legLMesh.castShadow = true;
-      legL.add(legLMesh);
-      root.add(legL);
+      legLMesh.position.y = -0.82; legLMesh.castShadow = true;
+      legL.add(legLMesh); root.add(legL);
 
       const legR = new THREE.Group();
       legR.position.set(0.34, 1.68, 0);
-      const legRMesh = legLMesh.clone();
-      legR.add(legRMesh);
-      root.add(legR);
+      legR.add(legLMesh.clone()); root.add(legR);
 
       root.userData = { hip, headGroup, armL, armR, legL, legR, gunSlot, currentGunId: '' };
       return root;
@@ -513,14 +583,12 @@
         new THREE.BoxGeometry(3.3, 1.15, 6.4),
         new THREE.MeshStandardMaterial({ color: colorHex, metalness: 0.5, roughness: 0.3 })
       );
-      body.position.y = 0.95; body.castShadow = true;
-      g.add(body);
+      body.position.y = 0.95; body.castShadow = true; g.add(body);
       const cabin = new THREE.Mesh(
         new THREE.BoxGeometry(2.55, 0.95, 3.0),
         new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.85, roughness: 0.15 })
       );
-      cabin.position.set(0, 1.88, -0.2);
-      g.add(cabin);
+      cabin.position.set(0, 1.88, -0.2); g.add(cabin);
       const wGeo = new THREE.CylinderGeometry(0.66, 0.66, 0.48, 12);
       wGeo.rotateZ(Math.PI / 2);
       const wMat = new THREE.MeshStandardMaterial({ color: 0x090d1a });
@@ -553,22 +621,21 @@
     ];
     for (let i = 0; i < 8; i++) {
       const a = (i / 8) * Math.PI * 2;
-      const cfg = npcPresets[i % npcPresets.length];
-      const mesh = createSAPerson(cfg);
+      const mesh = createSAPerson(npcPresets[i % npcPresets.length]);
       const x = Math.cos(a) * 26, z = Math.sin(a) * 26;
-      mesh.position.set(x, 0, z);
-      scene.add(mesh);
+      mesh.position.set(x, 0, z); scene.add(mesh);
       npcs.push({ x, z, yaw: a, hp: 100, alive: true, hostile: false, hitT: 0, walkT: i, mesh });
     }
 
-    // Состояние игрока
+    // Состояние
+    const CAM_NAMES = ['3-е лицо', '1-е лицо', '2-е лицо'];
     const state = {
       name: 'Илья (Grove)',
       tank: '#f8fafc', skin: '#5c3a24', hair: '#120d0a', pants: '#1d3557',
       x: 0, z: 4, y: 0, vy: 0, yaw: 0,
       hp: 100, money: 250, wanted: 0,
       wepIdx: 0, atkT: 0, cooldown: 0, walkT: 0,
-      inCarIdx: -1, camMode: 0
+      inCarIdx: -1, camMode: 0 // 0: 3-е, 1: 1-е, 2: 2-е
     };
 
     let player = createSAPerson(state);
@@ -580,7 +647,7 @@
       scene.remove(player);
       player = createSAPerson(state);
       player.position.copy(p);
-      player.visible = state.inCarIdx === -1;
+      player.visible = state.inCarIdx === -1 && state.camMode !== 1;
       scene.add(player);
     }
 
@@ -592,7 +659,7 @@
       toast._t = setTimeout(() => toastEl.classList.remove('show'), 1400);
     }
 
-    // Стабильный D-pad + клавиатура
+    // D-pad + клавиатура
     const dirs = { up: false, down: false, left: false, right: false };
     document.querySelectorAll('#dpad .dkey').forEach(el => {
       const dir = el.dataset.dir;
@@ -603,7 +670,11 @@
     });
 
     const keys = {};
-    addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'KeyF') toggleCar(); });
+    addEventListener('keydown', e => {
+      keys[e.code] = true;
+      if (e.code === 'KeyF') toggleCar();
+      if (e.code === 'KeyV') cycleCam();
+    });
     addEventListener('keyup', e => { keys[e.code] = false; });
 
     // Пули
@@ -614,32 +685,24 @@
         new THREE.MeshBasicMaterial({ color: 0xfef08a })
       );
       m.position.set(state.x + Math.sin(yaw) * 1.6, 2.5, state.z + Math.cos(yaw) * 1.6);
-      m.rotation.y = yaw;
-      scene.add(m);
+      m.rotation.y = yaw; scene.add(m);
       bullets.push({ x: m.position.x, z: m.position.z, vx: Math.sin(yaw) * 2.8, vz: Math.cos(yaw) * 2.8, life: 42, dmg, mesh: m });
     }
 
     function hitNpc(npc, dmg) {
       if (!npc.alive) return;
-      npc.hp -= dmg;
-      npc.hostile = true;
-      npc.hitT = 12;
+      npc.hp -= dmg; npc.hostile = true; npc.hitT = 12;
       if (state.name !== 'F2 Админ') state.wanted = Math.min(5, state.wanted + 0.45);
       if (npc.hp <= 0) {
-        npc.alive = false;
-        npc.mesh.rotation.x = Math.PI / 2;
-        npc.mesh.position.y = 0.55;
-        state.money += 120;
-        sfx(180, 0.2, 'sawtooth');
-        toast('NPC вырублен! +$120');
+        npc.alive = false; npc.mesh.rotation.x = Math.PI / 2; npc.mesh.position.y = 0.55;
+        state.money += 120; sfx(180, 0.2, 'sawtooth'); toast('NPC вырублен! +$120');
       }
     }
 
     function attack() {
       if (state.inCarIdx !== -1 || state.cooldown > 0) return;
       const w = WEAPONS[state.wepIdx];
-      state.cooldown = w.delay;
-      state.atkT = 10;
+      state.cooldown = w.delay; state.atkT = 10;
       if (w.id === 'fist') {
         sfx(160, 0.09, 'triangle');
         for (const npc of npcs) {
@@ -650,8 +713,7 @@
       } else {
         sfx(w.id === 'shotgun' ? 110 : 320, 0.11, 'square');
         for (let i = 0; i < w.pellets; i++) {
-          const spread = (Math.random() - 0.5) * w.spread;
-          fireBullet(state.yaw + spread, w.dmg);
+          fireBullet(state.yaw + (Math.random() - 0.5) * w.spread, w.dmg);
         }
       }
     }
@@ -663,7 +725,7 @@
         state.x = c.x + Math.cos(c.yaw) * 3.4;
         state.z = c.z - Math.sin(c.yaw) * 3.4;
         player.position.set(state.x, 0, state.z);
-        player.visible = true;
+        player.visible = state.camMode !== 1;
         toast('Вышел из авто');
         return;
       }
@@ -676,18 +738,20 @@
       else toast('Подойди к машине');
     }
 
+    function cycleCam() {
+      state.camMode = (state.camMode + 1) % 3;
+      player.visible = state.inCarIdx === -1 && state.camMode !== 1;
+      toast('Камера: ' + CAM_NAMES[state.camMode]);
+    }
+
     document.querySelectorAll('.cbtn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.cbtn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        state.name = btn.dataset.name;
-        state.tank = btn.dataset.tank;
-        state.skin = btn.dataset.skin;
-        state.hair = btn.dataset.hair;
-        state.pants = btn.dataset.pants;
+        state.name = btn.dataset.name; state.tank = btn.dataset.tank;
+        state.skin = btn.dataset.skin; state.hair = btn.dataset.hair; state.pants = btn.dataset.pants;
         if (state.name === 'F2 Админ') { state.hp = 100; state.wanted = 0; }
-        rebuildPlayer();
-        toast('Герой: ' + state.name);
+        rebuildPlayer(); toast('Герой: ' + state.name);
       });
     });
 
@@ -700,16 +764,11 @@
     });
     document.getElementById('btnAtk').addEventListener('click', attack);
     document.getElementById('btnCar').addEventListener('click', toggleCar);
-    document.getElementById('btnCam').addEventListener('click', () => {
-      state.camMode = (state.camMode + 1) % 3;
-      toast(['Камера: 3-е лицо', 'Камера: Высокая', 'Камера: Кино'][state.camMode]);
-    });
+    document.getElementById('btnCam').addEventListener('click', cycleCam);
     document.getElementById('btnCarSpawn').addEventListener('click', () => {
       const m = createCar(0xfbbf24);
-      const x = state.x + Math.sin(state.yaw) * 6;
-      const z = state.z + Math.cos(state.yaw) * 6;
-      m.position.set(x, 0, z); m.rotation.y = state.yaw;
-      scene.add(m);
+      const x = state.x + Math.sin(state.yaw) * 6, z = state.z + Math.cos(state.yaw) * 6;
+      m.position.set(x, 0, z); m.rotation.y = state.yaw; scene.add(m);
       cars.push({ x, z, yaw: state.yaw, speed: 0, mesh: m });
       toast('Машина доставлена');
     });
@@ -717,8 +776,7 @@
     function collide(x, z, r) {
       for (const c of colliders) {
         const dx = x - c.x, dz = z - c.z;
-        const d = Math.hypot(dx, dz);
-        const minD = c.r + r;
+        const d = Math.hypot(dx, dz), minD = c.r + r;
         if (d < minD && d > 0.001) { x = c.x + (dx / d) * minD; z = c.z + (dz / d) * minD; }
       }
       return { x: Math.max(-210, Math.min(210, x)), z: Math.max(-210, Math.min(210, z)) };
@@ -746,9 +804,7 @@
           while (diff < -Math.PI) diff += Math.PI * 2;
           car.yaw += diff * 0.1;
           car.speed += ((isAdmin ? 1.55 : 1.08) - car.speed) * 0.08;
-        } else {
-          car.speed *= 0.92;
-        }
+        } else car.speed *= 0.92;
         const p = collide(car.x + Math.sin(car.yaw) * car.speed, car.z + Math.cos(car.yaw) * car.speed, 3.6);
         car.x = p.x; car.z = p.z;
         car.mesh.position.set(car.x, 0, car.z); car.mesh.rotation.y = car.yaw;
@@ -758,16 +814,13 @@
         if (mag > 0.1) {
           state.yaw = Math.atan2(ix / mag, iz / mag);
           const p = collide(state.x + (ix / mag) * spd, state.z + (iz / mag) * spd, 1.4);
-          state.x = p.x; state.z = p.z;
-          state.walkT += 0.28;
+          state.x = p.x; state.z = p.z; state.walkT += 0.28;
         }
         if (state.y > 0 || state.vy > 0) {
           state.y += state.vy; state.vy -= 0.032;
           if (state.y <= 0) { state.y = 0; state.vy = 0; }
         }
-        player.position.set(state.x, state.y, state.z);
-        player.rotation.y = state.yaw;
-
+        player.position.set(state.x, state.y, state.z); player.rotation.y = state.yaw;
         const w = WEAPONS[state.wepIdx];
         setGunOnPerson(player, w.id);
         const { armL, armR, legL, legR } = player.userData;
@@ -783,9 +836,7 @@
         b.mesh.position.set(b.x, 2.5, b.z);
         let hit = false;
         for (const npc of npcs) {
-          if (npc.alive && Math.hypot(npc.x - b.x, npc.z - b.z) < 2.2) {
-            hitNpc(npc, b.dmg); hit = true; break;
-          }
+          if (npc.alive && Math.hypot(npc.x - b.x, npc.z - b.z) < 2.2) { hitNpc(npc, b.dmg); hit = true; break; }
         }
         if (hit || b.life <= 0) { scene.remove(b.mesh); bullets.splice(i, 1); }
       }
@@ -794,16 +845,13 @@
       for (const npc of npcs) {
         if (!npc.alive) continue;
         alive++;
-        const dx = state.x - npc.x, dz = state.z - npc.z;
-        const dist = Math.hypot(dx, dz) || 1;
+        const dx = state.x - npc.x, dz = state.z - npc.z, dist = Math.hypot(dx, dz) || 1;
         if (npc.hostile && dist < 44 && state.inCarIdx === -1) {
           npc.yaw = Math.atan2(dx, dz);
           if (dist > 3.2) { npc.x += (dx / dist) * 0.24; npc.z += (dz / dist) * 0.24; npc.walkT += 0.25; }
-          else if (!isAdmin && Math.random() < 0.035) { state.hp = Math.max(0, state.hp - 5); }
+          else if (!isAdmin && Math.random() < 0.035) state.hp = Math.max(0, state.hp - 5);
         } else {
-          npc.yaw += 0.007;
-          npc.x += Math.sin(npc.yaw) * 0.08; npc.z += Math.cos(npc.yaw) * 0.08;
-          npc.walkT += 0.1;
+          npc.yaw += 0.007; npc.x += Math.sin(npc.yaw) * 0.08; npc.z += Math.cos(npc.yaw) * 0.08; npc.walkT += 0.1;
         }
         npc.mesh.position.set(npc.x, 0, npc.z); npc.mesh.rotation.y = npc.yaw;
         const s = Math.sin(npc.walkT) * 0.55;
@@ -815,24 +863,44 @@
 
       if (state.hp <= 0) { state.hp = 100; state.wanted = 0; state.x = 0; state.z = 4; toast('Больница: снова в строю'); }
 
-      const camCfgs = [
-        { dist: state.inCarIdx !== -1 ? 15 : 9.6, h: state.inCarIdx !== -1 ? 6.2 : 5.1, lookY: 2.3 },
-        { dist: 21, h: 14, lookY: 2.0 },
-        { dist: 12, h: 3.2, lookY: 2.8 }
-      ];
-      const cc = camCfgs[state.camMode];
-      const targetCam = new THREE.Vector3(
-        state.x - Math.sin(state.yaw) * cc.dist,
-        state.y + cc.h,
-        state.z - Math.cos(state.yaw) * cc.dist
-      );
-      camera.position.lerp(targetCam, 0.12);
-      camera.lookAt(state.x, state.y + cc.lookY, state.z);
+      // Камеры: 0 = 3-е лицо, 1 = 1-е лицо, 2 = 2-е лицо (взгляд спереди/сбоку)
+      const inCar = state.inCarIdx !== -1;
+      if (state.camMode === 1) {
+        const eyePos = new THREE.Vector3(
+          state.x + Math.sin(state.yaw) * (inCar ? 0.6 : 0.45),
+          state.y + (inCar ? 2.45 : 3.72),
+          state.z + Math.cos(state.yaw) * (inCar ? 0.6 : 0.45)
+        );
+        camera.position.lerp(eyePos, 0.35);
+        camera.lookAt(
+          state.x + Math.sin(state.yaw) * 18,
+          state.y + (inCar ? 2.0 : 3.35),
+          state.z + Math.cos(state.yaw) * 18
+        );
+      } else if (state.camMode === 2) {
+        const frontPos = new THREE.Vector3(
+          state.x + Math.sin(state.yaw) * (inCar ? 13 : 8.5),
+          state.y + (inCar ? 4.8 : 4.2),
+          state.z + Math.cos(state.yaw) * (inCar ? 13 : 8.5)
+        );
+        camera.position.lerp(frontPos, 0.14);
+        camera.lookAt(state.x, state.y + 2.2, state.z);
+      } else {
+        const dist = inCar ? 15 : 9.6;
+        const h = inCar ? 6.2 : 5.1;
+        const targetCam = new THREE.Vector3(
+          state.x - Math.sin(state.yaw) * dist,
+          state.y + h,
+          state.z - Math.cos(state.yaw) * dist
+        );
+        camera.position.lerp(targetCam, 0.12);
+        camera.lookAt(state.x, state.y + 2.3, state.z);
+      }
 
       const stars = Math.round(state.wanted);
       document.getElementById('heroTitle').textContent = state.name;
       document.getElementById('heroMeta').textContent =
-        `720p • ${state.inCarIdx !== -1 ? 'В авто' : 'Пешком'} • ${WEAPONS[state.wepIdx].name} • $${state.money}`;
+        `720p • ${CAM_NAMES[state.camMode]} • ${WEAPONS[state.wepIdx].name} • $${state.money}`;
       document.getElementById('hpFill').style.width = `${state.hp}%`;
       document.getElementById('wantedMeta').textContent =
         `Розыск: ${'★'.repeat(stars)}${'☆'.repeat(5 - stars)} • NPC: ${alive}`;
