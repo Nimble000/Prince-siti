@@ -105,7 +105,7 @@
           </div>
         </div>
         <div class="splash-card">
-          Савелий (М), Илья (М), Алихан (Ж), Админ (пароль <b>12345678</b>). Силуэты М/Ж, автопарк, клуб, полиция и свиньи на улицах.
+          Савелий (М), Илья (М), Алихан (Ж), Админ (пароль <b>12345678</b>). Силуэты М/Ж, автопарк, клуб, коллизии и свиньи на улицах.
         </div>
       </div>
       <div class="splash-actions">
@@ -163,7 +163,7 @@
   </div>
 
   <script>
-    const SAVE_KEY = 'savely_city_v3';
+    const SAVE_KEY = 'savely_city_v4';
     const toastEl = document.getElementById('toast');
     let toastTimer = null;
     function toast(msg) {
@@ -242,7 +242,7 @@
         heroIdx: 0, adminUnlocked: false,
         wepIdx: 0, ammo: WEAPONS.map(w => w.mag),
         money: 1500, hp: 100, vibe: 100,
-        wanted: 0, inPrison: false, prisonSec: 0, arrestCooldown: 0,
+        wanted: 0,
         camMode: 0, timeIdx: 0,
         inClub: false, privateSession: 0, dancing: false,
         inCarIdx: -1, punchT: 0, cooldown: 0, walkT: 0, danceT: 0,
@@ -250,19 +250,13 @@
         jx: 0, jy: 0
       };
 
-      // Единый WebAudio для выстрелов и хрюканья свиней
       const SoundFX = (() => {
         const AC = window.AudioContext || window.webkitAudioContext;
-        let ctx = null, noiseBuf = null;
+        let ctx = null;
         function ensure() {
           if (!AC) return false;
-          if (!ctx) {
-            ctx = new AC();
-            noiseBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.35), ctx.sampleRate);
-            const d = noiseBuf.getChannelData(0);
-            for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-          }
-          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+          if (!ctx) ctx = new AC();
+          if (ctx.state === 'suspended') { ctx.resume().catch(() => {}); return false; }
           return ctx.state === 'running';
         }
         return {
@@ -390,15 +384,16 @@
       stageMesh.position.set(0, 0.45, STAGE_Z); clubGroup.add(stageMesh);
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 6.2, 14), new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.95, roughness: 0.15 }));
       pole.position.set(0, 3.5, STAGE_Z); clubGroup.add(pole);
-      clubGroup.add(new THREE.PointLight(0xf472b6, 4.5, 45).translateX(-10).translateY(8).translateZ(-4));
-      clubGroup.add(new THREE.PointLight(0x38bdf8, 4.5, 45).translateX(10).translateY(8).translateZ(-4));
+
+      const neonPink = new THREE.PointLight(0xf472b6, 4.5, 45); neonPink.position.set(-10, 8, -4);
+      const neonCyan = new THREE.PointLight(0x38bdf8, 4.5, 45); neonCyan.position.set(10, 8, -4);
+      clubGroup.add(neonPink, neonCyan);
 
       function makeLimb(r, len, mat) {
         if (THREE.CapsuleGeometry) return new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 6, 10), mat);
         return new THREE.Mesh(new THREE.CylinderGeometry(r, r, len + r * 2, 10), mat);
       }
 
-      // Стилизованные пропорции: у женщин плавнее талия и бёдра, у мужчин шире плечи и рельефный торс
       function makeCharacter(cfg) {
         const isFemale = cfg.gender === 'F';
         const g = new THREE.Group();
@@ -421,7 +416,6 @@
         torso.scale.set(isFemale ? 0.92 : 1.26, 1, isFemale ? 0.76 : 0.92);
         torso.position.y = 2.66; torso.castShadow = true; g.add(torso);
 
-        // Мужчинам — акцент на торс/пресс, женщинам — плавные бёдра
         if (!isFemale) {
           const abs = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.56, 0.24), tMat);
           abs.position.set(0, 2.35, 0.44); g.add(abs);
@@ -456,7 +450,29 @@
         });
       }
 
-      // Свиньи на улицах с анимацией бега и звуком хрюканья
+      function resolveCollisions(x, z, radius) {
+        if (state.inClub) {
+          const lim = 19;
+          let nx = Math.max(-lim, Math.min(lim, x));
+          let nz = Math.max(-lim, Math.min(lim, z));
+          const dx = nx, dz = nz - STAGE_Z, dist = Math.hypot(dx, dz), minD = STAGE_R + radius;
+          if (dist < minD && dist > 0.001) { nx = (dx / dist) * minD; nz = STAGE_Z + (dz / dist) * minD; }
+          return [nx, nz];
+        }
+        const lim = 285;
+        let nx = Math.max(-lim, Math.min(lim, x));
+        let nz = Math.max(-lim, Math.min(lim, z));
+        for (const b of buildings) {
+          const hx = b.w / 2 + radius, hz = b.d / 2 + radius;
+          const dx = nx - b.x, dz = nz - b.z;
+          if (Math.abs(dx) < hx && Math.abs(dz) < hz) {
+            if (hx - Math.abs(dx) < hz - Math.abs(dz)) nx = b.x + Math.sign(dx || 1) * hx;
+            else nz = b.z + Math.sign(dz || 1) * hz;
+          }
+        }
+        return [nx, nz];
+      }
+
       const pigMat = new THREE.MeshStandardMaterial({ color: 0xf9a8d4, roughness: 0.75 });
       const snoutMat = new THREE.MeshStandardMaterial({ color: 0xf472b6, roughness: 0.7 });
       const pigs = [];
@@ -476,52 +492,10 @@
         pigs.push({ x, z, yaw: (i % 2 ? 1 : -1) * Math.PI / 2, phase: i * 1.3, oinkCooldown: 120 + i * 45, mesh: pg, legs });
       }
 
-      // Автопарк
+      const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.9 });
+      const glassMat = new THREE.MeshStandardMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.42, roughness: 0.1 });
       function makeCar(spec) {
         const g = new THREE.Group();
         const bodyMat = new THREE.MeshStandardMaterial({ color: spec.color, roughness: 0.32, metalness: 0.45 });
-        const glassMat = new THREE.MeshStandardMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.42, roughness: 0.1 });
         const chassis = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.0, 6.2), bodyMat); chassis.position.y = 1.05; g.add(chassis);
-        const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.55, 0.88, 2.8), glassMat); cabin.position.set(0, 1.88, -0.25); g.add(cabin);
-        const wheels = [];
-        for (const [wx, wz] of [[-1.68, 2.0], [1.68, 2.0], [-1.68, -2.0], [1.68, -2.0]]) {
-          const w = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.48, 12), new THREE.MeshStandardMaterial({ color: 0x111827 }));
-          w.rotation.z = Math.PI / 2; w.position.set(wx, 0.66, wz); g.add(w); wheels.push(w);
-        }
-        g.userData = { wheels };
-        return g;
-      }
-
-      const cars = CAR_SPECS.map(s => {
-        const mesh = makeCar(s); mesh.position.set(s.x, 0, s.z); cityGroup.add(mesh);
-        return { ...s, yaw: 0, speed: 0, engine: false, mesh };
-      });
-
-      let player = makeCharacter(ROSTER[0]); scene.add(player);
-
-      function toggleClub() {
-        state.inClub = !state.inClub; state.privateSession = 0; state.dancing = false; state.inCarIdx = -1;
-        player.visible = true; cityGroup.visible = !state.inClub; clubGroup.visible = state.inClub;
-        state.x = 0; state.z = state.inClub ? 12 : 22;
-        document.getElementById('btnClubTop')?.classList.toggle('on', state.inClub);
-        toast(state.inClub ? 'Вход в клуб' : 'Выход в город');
-      }
-
-      function startPrivateDance() {
-        if (state.privateSession > 0) { toast('Приватный танец уже идёт'); return; }
-        if (!state.inClub) toggleClub();
-        if (ROSTER[state.heroIdx].id !== 'admin') {
-          if (state.money < 150) { toast('Не хватает $150'); return; }
-          state.money -= 150;
-        }
-        state.privateSession = 28; state.dancing = true; state.x = 0; state.z = STAGE_Z + STAGE_R + 2.2;
-        toast('Приватный танец начался');
-      }
-
-      document.getElementById('btnClubTop')?.addEventListener('click', toggleClub);
-      document.getElementById('btnPrivate')?.addEventListener('click', startPrivateDance);
-      document.getElementById('btnDance')?.addEventListener('click', () => { state.dancing = !state.dancing; toast(state.dancing ? 'Танец ВКЛ' : 'Танец ВЫКЛ'); });
-      document.getElementById('btnFire')?.addEventListener('click', () => {
-        if (state.inCarIdx !== -1 || state.cooldown > 0) return;
-        const w = WEAPONS[state.wepIdx]; state.cooldown = w.delay; state.punchT = 10;
-        if (state.ammo[state.wepIdx] <= 0
+        const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.55, 0.88, 2.8), glassMat); cabin.position.set
