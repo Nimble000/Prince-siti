@@ -60,7 +60,7 @@
 
     .hud-tr { position: fixed; top: calc(10px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); z-index: 16; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; max-width: calc(100vw - 24px); }
     #minimap { width: 110px; height: 110px; border-radius: 16px; border: 2px solid rgba(244, 114, 182, 0.65); background: rgba(5, 8, 20, 0.92); pointer-events: none; }
-    .top-btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: 235px; }
+    .top-btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: 245px; }
     .tbtn { border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 9px; background: rgba(15, 23, 42, 0.92); color: #fff; font-size: 10px; font-weight: 800; padding: 5px 8px; cursor: pointer; touch-action: manipulation; }
     .tbtn.on { background: var(--pink); color: #090d1a; border-color: #fbcfe8; }
 
@@ -70,9 +70,9 @@
     .act { height: 46px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.24); background: rgba(15, 23, 42, 0.92); color: #fff; font-weight: 900; font-size: 10px; display: flex; align-items: center; justify-content: center; text-align: center; touch-action: manipulation; }
     .act.dance { background: linear-gradient(135deg, #db2777, #7c3aed); }
     .act.priv { background: linear-gradient(135deg, #f59e0b, #ec4899); color: #090d1a; }
-    .act.club { background: #4f46e5; }
+    .act.car { background: #0284c7; }
     .act.fire { background: linear-gradient(135deg, #dc2626, #ea580c); }
-    .act.wep { background: #0284c7; }
+    .act.wep { background: #4f46e5; }
     .act.cam { background: #0f766e; }
 
     #modal { display: none; position: fixed; inset: 0; z-index: 35; background: rgba(2, 6, 23, 0.84); align-items: center; justify-content: center; padding: 16px; }
@@ -107,7 +107,7 @@
           </div>
         </div>
         <div class="splash-card">
-          Савелий (М), Илья (М), Алихан (Ж), Админ (пароль <b>12345678</b>). Клуб с приватными танцами, свайп камеры, коллизии и 3D-звук арсенала.
+          Савелий (М), Илья (М), Алихан (Ж), Админ (пароль <b>12345678</b>). Машины: Bugatti, Rolls-Royce Phantom и Volkswagen Passat — двери, капот, багажник и запуск двигателя.
         </div>
       </div>
       <div class="splash-actions">
@@ -148,7 +148,7 @@
   <div id="pad">
     <div class="act dance" id="btnDance">ТАНЕЦ</div>
     <div class="act priv" id="btnPrivate">ПРИВАТ $150</div>
-    <div class="act club" id="btnClub">ВХОД КЛУБ</div>
+    <div class="act car" id="btnCar">АВТО</div>
     <div class="act fire" id="btnFire">ОГОНЬ</div>
     <div class="act wep" id="btnWep">ОРУЖИЕ</div>
     <div class="act cam" id="btnCam">КАМЕРА</div>
@@ -165,7 +165,7 @@
   </div>
 
   <script>
-    const SAVE_KEY = 'savely_city_profile_v1';
+    const SAVE_KEY = 'savely_city_profile_v2';
     const toastEl = document.getElementById('toast');
     let toastTimer = null;
     function toast(msg) {
@@ -227,14 +227,20 @@
         { id: 'beretta', name: 'Beretta', mag: 15, delay: 11, baseFreq: 295, punch: 0.7 }
       ];
 
+      const CAR_SPECS = [
+        { id: 'bugatti', name: 'Bugatti Chiron', color: 0x2563eb, maxSpeed: 1.85, x: -16, z: 36 },
+        { id: 'phantom', name: 'Rolls-Royce Phantom', color: 0xe2e8f0, maxSpeed: 1.45, x: 0, z: 36 },
+        { id: 'passat', name: 'Volkswagen Passat', color: 0x334155, maxSpeed: 1.32, x: 16, z: 36 }
+      ];
+
       const state = {
         heroIdx: 0, adminUnlocked: false,
         wepIdx: 0, ammo: WEAPONS.map(w => w.mag),
         money: 1500, hp: 100, vibe: 100,
         camMode: 0, timeIdx: 0,
         inClub: false, privateSession: 0, dancing: false,
-        punchT: 0, cooldown: 0, walkT: 0, danceT: 0,
-        x: 0, z: 24, yaw: 0, camYaw: Math.PI,
+        inCarIdx: -1, punchT: 0, cooldown: 0, walkT: 0, danceT: 0,
+        x: 0, z: 22, yaw: 0, camYaw: Math.PI,
         jx: 0, jy: 0
       };
 
@@ -309,9 +315,7 @@
             conv.buffer = indoor ? roomIR : canyonIR;
             const wet = ctx.createGain();
             wet.gain.setValueAtTime(indoor ? 0.34 : 0.2, t);
-            lp.connect(conv);
-            conv.connect(wet);
-            wet.connect(bus);
+            lp.connect(conv); conv.connect(wet); wet.connect(bus);
           }
           return lp;
         }
@@ -325,60 +329,47 @@
             const dist = pos ? Math.hypot(pos.x - state.x, pos.z - state.z) : 0;
             const entry = chain(pos, shotGain, indoor, dist);
 
-            const body = ctx.createOscillator();
-            const bodyG = ctx.createGain();
+            const body = ctx.createOscillator(), bodyG = ctx.createGain();
             body.type = w.id === 'shotgun' ? 'triangle' : 'sine';
             body.frequency.setValueAtTime(w.baseFreq, t);
             body.frequency.exponentialRampToValueAtTime(34, t + (w.id === 'shotgun' ? 0.22 : 0.11));
             bodyG.gain.setValueAtTime(w.punch, t);
             bodyG.gain.exponentialRampToValueAtTime(0.001, t + (w.id === 'shotgun' ? 0.24 : 0.13));
-            body.connect(bodyG); bodyG.connect(entry);
-            body.start(t); body.stop(t + 0.25);
+            body.connect(bodyG); bodyG.connect(entry); body.start(t); body.stop(t + 0.25);
 
-            const noise = ctx.createBufferSource();
-            noise.buffer = noiseBuf;
-            const bp = ctx.createBiquadFilter();
-            bp.type = 'bandpass';
+            const noise = ctx.createBufferSource(); noise.buffer = noiseBuf;
+            const bp = ctx.createBiquadFilter(); bp.type = 'bandpass';
             bp.frequency.setValueAtTime(w.id === 'ak47' ? 1450 : w.id === 'glock17' ? 2350 : w.id === 'beretta' ? 2800 : 950, t);
-            const nG = ctx.createGain();
-            const dur = w.id === 'shotgun' ? 0.22 : 0.12;
-            nG.gain.setValueAtTime(0.7, t);
-            nG.gain.exponentialRampToValueAtTime(0.001, t + dur);
-            noise.connect(bp); bp.connect(nG); nG.connect(entry);
-            noise.start(t); noise.stop(t + dur + 0.02);
+            const nG = ctx.createGain(); const dur = w.id === 'shotgun' ? 0.22 : 0.12;
+            nG.gain.setValueAtTime(0.7, t); nG.gain.exponentialRampToValueAtTime(0.001, t + dur);
+            noise.connect(bp); bp.connect(nG); nG.connect(entry); noise.start(t); noise.stop(t + dur + 0.02);
           },
           playEquip(indoor) {
             if (!ensure()) return;
-            const t = ctx.currentTime;
-            const entry = chain(null, mechGain, indoor, 0);
+            const t = ctx.currentTime; const entry = chain(null, mechGain, indoor, 0);
             [520, 880].forEach((f, i) => {
               const o = ctx.createOscillator(), g = ctx.createGain();
               o.type = 'triangle'; o.frequency.setValueAtTime(f, t + i * 0.055);
-              g.gain.setValueAtTime(0.18, t + i * 0.055);
-              g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.055 + 0.06);
+              g.gain.setValueAtTime(0.18, t + i * 0.055); g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.055 + 0.06);
               o.connect(g); g.connect(entry); o.start(t + i * 0.055); o.stop(t + i * 0.055 + 0.07);
             });
           },
           playReload(indoor) {
             if (!ensure()) return;
-            const t = ctx.currentTime;
-            const entry = chain(null, mechGain, indoor, 0);
+            const t = ctx.currentTime; const entry = chain(null, mechGain, indoor, 0);
             [240, 390, 620].forEach((f, i) => {
               const o = ctx.createOscillator(), g = ctx.createGain();
               o.type = 'square'; o.frequency.setValueAtTime(f, t + i * 0.16);
-              g.gain.setValueAtTime(0.12, t + i * 0.16);
-              g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.16 + 0.07);
+              g.gain.setValueAtTime(0.12, t + i * 0.16); g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.16 + 0.07);
               o.connect(g); g.connect(entry); o.start(t + i * 0.16); o.stop(t + i * 0.16 + 0.08);
             });
           },
           playEmpty(indoor) {
             if (!ensure()) return;
-            const t = ctx.currentTime;
-            const entry = chain(null, mechGain, indoor, 0);
+            const t = ctx.currentTime; const entry = chain(null, mechGain, indoor, 0);
             const o = ctx.createOscillator(), g = ctx.createGain();
             o.type = 'sawtooth'; o.frequency.setValueAtTime(1950, t);
-            g.gain.setValueAtTime(0.16, t);
-            g.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+            g.gain.setValueAtTime(0.16, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
             o.connect(g); g.connect(entry); o.start(t); o.stop(t + 0.05);
           }
         };
@@ -453,380 +444,4 @@
           g.fillStyle = '#' + cfg.hair.toString(16).padStart(6, '0'); g.fillRect(0, 0, 256, isFemale ? 74 : 52);
           g.fillStyle = '#f8fafc'; g.fillRect(54, 114, 42, 24); g.fillRect(160, 114, 42, 24);
           g.fillStyle = '#0f172a'; g.fillRect(68, 120, 16, 14); g.fillRect(172, 120, 16, 14);
-          g.fillStyle = isFemale ? '#f43f5e' : '#9a5b4a'; g.fillRect(96, 186, 64, 16);
-        }, 1, 1);
-        TEX.faces.set(cfg.id, t);
-        return t;
-      }
-
-      const cityGroup = new THREE.Group(); scene.add(cityGroup);
-      const ground = new THREE.Mesh(new THREE.PlaneGeometry(640, 640), new THREE.MeshStandardMaterial({ map: TEX.road, roughness: 0.85 }));
-      ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; cityGroup.add(ground);
-
-      const buildings = [];
-      const bMat = new THREE.MeshStandardMaterial({ map: TEX.windows, roughness: 0.4, metalness: 0.3 });
-      for (let gx = -3; gx <= 3; gx++) for (let gz = -3; gz <= 3; gz++) {
-        if (gx === 0 && gz === 0) continue;
-        const h = 44 + ((Math.abs(gx * 37 + gz * 19)) % 72);
-        const m = new THREE.Mesh(new THREE.BoxGeometry(28, h, 28), bMat);
-        m.position.set(gx * 80, h / 2, gz * 80); m.castShadow = true; m.receiveShadow = true;
-        cityGroup.add(m);
-        buildings.push({ x: gx * 80, z: gz * 80, w: 28, d: 28 });
-      }
-
-      const clubGroup = new THREE.Group(); clubGroup.visible = false; scene.add(clubGroup);
-      const clubFloor = new THREE.Mesh(new THREE.PlaneGeometry(46, 46), new THREE.MeshStandardMaterial({ map: TEX.clubFloor, roughness: 0.35, metalness: 0.4 }));
-      clubFloor.rotation.x = -Math.PI / 2; clubFloor.receiveShadow = true; clubGroup.add(clubFloor);
-
-      const STAGE_Z = -6, STAGE_R = 8.5;
-      const stageMesh = new THREE.Mesh(new THREE.CylinderGeometry(STAGE_R, 9.2, 0.9, 24), new THREE.MeshStandardMaterial({ color: 0x3b0764, emissive: 0x831843, emissiveIntensity: 0.45 }));
-      stageMesh.position.set(0, 0.45, STAGE_Z); clubGroup.add(stageMesh);
-
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 6.2, 14), new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.95, roughness: 0.15 }));
-      pole.position.set(0, 3.5, STAGE_Z); clubGroup.add(pole);
-
-      const neonPink = new THREE.PointLight(0xf472b6, 4.5, 45); neonPink.position.set(-10, 8, -4);
-      const neonCyan = new THREE.PointLight(0x38bdf8, 4.5, 45); neonCyan.position.set(10, 8, -4);
-      clubGroup.add(neonPink, neonCyan);
-
-      function makeLimb(r, len, mat) {
-        if (THREE.CapsuleGeometry) return new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 6, 10), mat);
-        return new THREE.Mesh(new THREE.CylinderGeometry(r, r, len + r * 2, 10), mat);
-      }
-
-      function makeCharacter(cfg) {
-        const isFemale = cfg.gender === 'F';
-        const g = new THREE.Group();
-        const sMat = new THREE.MeshStandardMaterial({ color: cfg.skin, roughness: 0.6 });
-        const tMat = new THREE.MeshStandardMaterial({ color: cfg.shirt, roughness: 0.5 });
-        const pMat = new THREE.MeshStandardMaterial({ color: cfg.pants, roughness: 0.7 });
-        const hMat = new THREE.MeshStandardMaterial({ color: cfg.hair, roughness: 0.8 });
-        const faceMat = new THREE.MeshStandardMaterial({ map: getFaceTex(cfg) });
-        const headMats = [sMat, sMat, hMat, sMat, faceMat, hMat];
-
-        const head = new THREE.Mesh(new THREE.BoxGeometry(isFemale ? 0.9 : 0.98, 0.96, 0.94), headMats);
-        head.position.y = 3.74; head.castShadow = true; g.add(head);
-
-        if (isFemale) {
-          const hairBack = makeLimb(0.26, 1.05, hMat);
-          hairBack.position.set(0, 3.25, -0.36); hairBack.rotation.x = 0.16; g.add(hairBack);
-        }
-
-        const torso = makeLimb(isFemale ? 0.42 : 0.56, 0.85, tMat);
-        torso.scale.set(isFemale ? 0.96 : 1.24, 1, isFemale ? 0.74 : 0.88);
-        torso.position.y = 2.66; torso.castShadow = true; g.add(torso);
-
-        const hips = new THREE.Mesh(new THREE.SphereGeometry(isFemale ? 0.52 : 0.46, 12, 10), pMat);
-        hips.scale.set(isFemale ? 1.12 : 0.96, 0.72, 0.82); hips.position.y = 1.94; g.add(hips);
-
-        const armX = isFemale ? 0.66 : 0.86;
-        const armL = makeLimb(isFemale ? 0.14 : 0.19, 0.88, sMat); armL.position.set(-armX, 2.48, 0); armL.castShadow = true;
-        const armR = makeLimb(isFemale ? 0.14 : 0.19, 0.88, sMat); armR.position.set(armX, 2.48, 0); armR.castShadow = true;
-        g.add(armL, armR);
-
-        const legX = isFemale ? 0.24 : 0.31;
-        const legL = makeLimb(isFemale ? 0.17 : 0.22, 1.12, pMat); legL.position.set(-legX, 0.96, 0); legL.castShadow = true;
-        const legR = makeLimb(isFemale ? 0.17 : 0.22, 1.12, pMat); legR.position.set(legX, 0.96, 0); legR.castShadow = true;
-        g.add(legL, legR);
-
-        g.userData = { armL, armR, legL, legR, torso };
-        return g;
-      }
-
-      function disposeCharacter(mesh) {
-        if (!mesh) return;
-        const seenMat = new Set();
-        mesh.traverse(obj => {
-          if (obj.geometry) obj.geometry.dispose();
-          if (obj.material) {
-            const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-            for (const m of mats) {
-              if (m && !seenMat.has(m)) { seenMat.add(m); m.dispose(); }
-            }
-          }
-        });
-      }
-
-      const dancers = [];
-      for (let i = 0; i < 3; i++) {
-        const dMesh = makeCharacter(ROSTER[2]);
-        const angle = (i / 3) * Math.PI * 2;
-        const dx = Math.cos(angle) * 3.8, dz = STAGE_Z + Math.sin(angle) * 3.8;
-        dMesh.position.set(dx, 0.9, dz);
-        clubGroup.add(dMesh);
-        dancers.push({ mesh: dMesh, phase: i * 1.4 });
-      }
-
-      let player = makeCharacter(ROSTER[0]); scene.add(player);
-
-      function resolveCollisions(x, z, radius) {
-        if (state.inClub) {
-          const lim = 19;
-          let nx = Math.max(-lim, Math.min(lim, x));
-          let nz = Math.max(-lim, Math.min(lim, z));
-          const dx = nx - 0, dz = nz - STAGE_Z;
-          const dist = Math.hypot(dx, dz);
-          const minD = STAGE_R + radius;
-          if (dist < minD && dist > 0.001) {
-            nx = (dx / dist) * minD;
-            nz = STAGE_Z + (dz / dist) * minD;
-          }
-          return [nx, nz];
-        }
-        const lim = 290;
-        let nx = Math.max(-lim, Math.min(lim, x));
-        let nz = Math.max(-lim, Math.min(lim, z));
-        for (const b of buildings) {
-          const hx = b.w / 2 + radius, hz = b.d / 2 + radius;
-          const dx = nx - b.x, dz = nz - b.z;
-          if (Math.abs(dx) < hx && Math.abs(dz) < hz) {
-            if (hx - Math.abs(dx) < hz - Math.abs(dz)) nx = b.x + Math.sign(dx || 1) * hx;
-            else nz = b.z + Math.sign(dz || 1) * hz;
-          }
-        }
-        return [nx, nz];
-      }
-
-      function toggleClub() {
-        state.inClub = !state.inClub;
-        state.privateSession = 0;
-        state.dancing = false;
-        cityGroup.visible = !state.inClub;
-        clubGroup.visible = state.inClub;
-        state.x = 0;
-        state.z = state.inClub ? 12 : 24;
-        document.getElementById('btnClubTop')?.classList.toggle('on', state.inClub);
-        ArsenalAudio.playEquip(state.inClub);
-        toast(state.inClub ? 'Вход в клуб' : 'Выход в город');
-      }
-
-      function startPrivateDance() {
-        if (state.privateSession > 0) { toast('Приватный танец уже идёт'); return; }
-        if (!state.inClub) toggleClub();
-        const isAdmin = ROSTER[state.heroIdx].id === 'admin';
-        if (!isAdmin) {
-          if (state.money < 150) { toast('Не хватает $150'); return; }
-          state.money -= 150;
-        }
-        state.privateSession = 28;
-        state.dancing = true;
-        state.vibe = Math.min(100, state.vibe + 25);
-        state.x = 0; state.z = STAGE_Z + STAGE_R + 2.2;
-        toast('Приватный танец начался');
-      }
-
-      function fireWeapon() {
-        if (state.cooldown > 0) return;
-        const w = WEAPONS[state.wepIdx];
-        state.cooldown = w.delay;
-        state.punchT = 10;
-        if (state.ammo[state.wepIdx] <= 0) {
-          ArsenalAudio.playEmpty(state.inClub);
-          toast('Пустой магазин');
-          return;
-        }
-        state.ammo[state.wepIdx]--;
-        ArsenalAudio.playShot(w, { x: state.x, z: state.z }, state.inClub);
-      }
-
-      function reloadWeapon() {
-        const w = WEAPONS[state.wepIdx];
-        if (state.ammo[state.wepIdx] === w.mag) { toast('Магазин полный'); return; }
-        state.ammo[state.wepIdx] = w.mag;
-        ArsenalAudio.playReload(state.inClub);
-        toast(`Перезарядка: ${w.name}`);
-      }
-
-      document.getElementById('btnClub')?.addEventListener('click', toggleClub);
-      document.getElementById('btnClubTop')?.addEventListener('click', toggleClub);
-      document.getElementById('btnPrivate')?.addEventListener('click', startPrivateDance);
-      document.getElementById('btnDance')?.addEventListener('click', () => {
-        state.dancing = !state.dancing;
-        toast(state.dancing ? 'Танец ВКЛ' : 'Танец ВЫКЛ');
-      });
-      document.getElementById('btnFire')?.addEventListener('click', fireWeapon);
-      document.getElementById('btnReload')?.addEventListener('click', reloadWeapon);
-      document.getElementById('btnWep')?.addEventListener('click', () => {
-        state.wepIdx = (state.wepIdx + 1) % WEAPONS.length;
-        ArsenalAudio.playEquip(state.inClub);
-        toast(`Оружие: ${WEAPONS[state.wepIdx].name}`);
-      });
-      document.getElementById('btnCam')?.addEventListener('click', () => {
-        state.camMode = (state.camMode + 1) % 3;
-        toast(`Камера: ${state.camMode + 1}`);
-      });
-      document.getElementById('btnTime')?.addEventListener('click', () => {
-        state.timeIdx = (state.timeIdx + 1) % 2;
-        const night = state.timeIdx === 0;
-        scene.background.setHex(night ? 0x0c1326 : 0x6495c4);
-        scene.fog.color.setHex(night ? 0x0c1326 : 0x6495c4);
-        toast(night ? 'Ночь' : 'День');
-      });
-
-      const modal = document.getElementById('modal'), mTitle = document.getElementById('modalTitle'), mBody = document.getElementById('modalBody');
-      document.getElementById('modalClose')?.addEventListener('click', () => modal.classList.remove('open'));
-
-      function applyHero(idx) {
-        const old = player;
-        state.heroIdx = idx;
-        player = makeCharacter(ROSTER[idx]);
-        scene.add(player);
-        scene.remove(old);
-        disposeCharacter(old);
-        ArsenalAudio.playEquip(state.inClub);
-        modal.classList.remove('open');
-        toast(`Герой: ${ROSTER[idx].name}`);
-      }
-
-      document.getElementById('btnChars')?.addEventListener('click', () => {
-        mTitle.textContent = 'Персонажи'; mBody.style.gridTemplateColumns = '1fr 1fr'; mBody.innerHTML = '';
-        ROSTER.forEach((p, i) => {
-          const b = document.createElement('button');
-          b.className = 'mitem' + (state.heroIdx === i ? ' active' : '');
-          const lock = p.locked && !state.adminUnlocked ? ' 🔒' : '';
-          b.textContent = `${p.name} (${p.gender === 'F' ? 'Ж' : 'М'})${lock}`;
-          b.addEventListener('click', () => {
-            if (p.locked && !state.adminUnlocked) {
-              mTitle.textContent = 'Пароль Админа'; mBody.style.gridTemplateColumns = '1fr';
-              mBody.innerHTML = `<input id="adminPass" class="pass-input" type="password" placeholder="12345678" /><button class="mitem active" id="adminOk">Войти</button>`;
-              document.getElementById('adminOk')?.addEventListener('click', () => {
-                if (document.getElementById('adminPass')?.value === p.pass) { state.adminUnlocked = true; applyHero(i); }
-                else toast('Неверный пароль');
-              });
-              return;
-            }
-            applyHero(i);
-          });
-          mBody.appendChild(b);
-        });
-        modal.classList.add('open');
-      });
-
-      document.getElementById('btnAudio')?.addEventListener('click', () => {
-        mTitle.textContent = 'Звук арсенала'; mBody.style.gridTemplateColumns = '1fr';
-        mBody.innerHTML = `
-          <label class="slider-row">Мастер: <span id="vM">${Math.round(ArsenalAudio.cfg.master * 100)}%</span><input type="range" min="0" max="1" step="0.05" value="${ArsenalAudio.cfg.master}" id="sM" /></label>
-          <label class="slider-row">Выстрелы: <span id="vS">${Math.round(ArsenalAudio.cfg.shots * 100)}%</span><input type="range" min="0" max="1" step="0.05" value="${ArsenalAudio.cfg.shots}" id="sS" /></label>
-          <label class="slider-row">Механики: <span id="vK">${Math.round(ArsenalAudio.cfg.mech * 100)}%</span><input type="range" min="0" max="1" step="0.05" value="${ArsenalAudio.cfg.mech}" id="sK" /></label>
-          <button class="mitem active" id="toggleEcho">Эхо: ${ArsenalAudio.cfg.echo ? 'ВКЛ' : 'ВЫКЛ'}</button>
-        `;
-        const bind = (id, lid, key) => document.getElementById(id)?.addEventListener('input', e => {
-          const v = parseFloat(e.target.value);
-          ArsenalAudio.setConfig({ [key]: v });
-          document.getElementById(lid).textContent = Math.round(v * 100) + '%';
-        });
-        bind('sM', 'vM', 'master'); bind('sS', 'vS', 'shots'); bind('sK', 'vK', 'mech');
-        document.getElementById('toggleEcho')?.addEventListener('click', e => {
-          ArsenalAudio.setConfig({ echo: !ArsenalAudio.cfg.echo });
-          e.target.textContent = `Эхо: ${ArsenalAudio.cfg.echo ? 'ВКЛ' : 'ВЫКЛ'}`;
-        });
-        modal.classList.add('open');
-      });
-
-      const joy = document.getElementById('joy'), stick = document.getElementById('stick');
-      let joyId = null;
-      function setStick(cx, cy) {
-        const r = joy.getBoundingClientRect();
-        let dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height / 2);
-        const max = 36, d = Math.hypot(dx, dy);
-        if (d > max) { dx = dx / d * max; dy = dy / d * max; }
-        stick.style.transform = `translate(${dx}px, ${dy}px)`; state.jx = dx / max; state.jy = dy / max;
-      }
-      joy.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); joyId = e.changedTouches[0].identifier; setStick(e.changedTouches[0].clientX, e.changedTouches[0].clientY); }, { passive: false });
-      joy.addEventListener('touchmove', e => { if (e.cancelable) e.preventDefault(); for (const t of e.changedTouches) if (t.identifier === joyId) setStick(t.clientX, t.clientY); }, { passive: false });
-      const resetJoy = () => { joyId = null; stick.style.transform = 'translate(0,0)'; state.jx = 0; state.jy = 0; };
-      joy.addEventListener('touchend', resetJoy); joy.addEventListener('touchcancel', resetJoy);
-
-      let camTouchId = null, lastX = 0;
-      canvas.addEventListener('touchstart', e => { const t = e.changedTouches[0]; camTouchId = t.identifier; lastX = t.clientX; }, { passive: true });
-      canvas.addEventListener('touchmove', e => {
-        for (const t of e.changedTouches) if (t.identifier === camTouchId) { state.camYaw -= (t.clientX - lastX) * 0.007; lastX = t.clientX; }
-      }, { passive: true });
-      canvas.addEventListener('touchend', () => { camTouchId = null; });
-
-      setInterval(() => {
-        if (state.privateSession > 0) {
-          state.privateSession--;
-          if (state.privateSession === 0) { state.dancing = false; toast('Приватный танец завершён'); }
-        }
-      }, 1000);
-
-      const mini = document.getElementById('minimap'), mctx = mini.getContext('2d');
-      function loop() {
-        requestAnimationFrame(loop);
-        if (state.cooldown > 0) state.cooldown--;
-        if (state.punchT > 0) state.punchT--;
-        state.danceT += 0.14;
-
-        for (const d of dancers) {
-          d.mesh.rotation.y += 0.035;
-          const u = d.mesh.userData;
-          u.armL.rotation.z = 0.7 + Math.sin(state.danceT + d.phase) * 0.55;
-          u.armR.rotation.z = -0.7 - Math.cos(state.danceT + d.phase) * 0.55;
-          u.legL.rotation.x = Math.sin(state.danceT * 1.4 + d.phase) * 0.4;
-          u.legR.rotation.x = -Math.sin(state.danceT * 1.4 + d.phase) * 0.4;
-          u.torso.rotation.y = Math.sin(state.danceT + d.phase) * 0.35;
-        }
-
-        const mag = Math.hypot(state.jx, state.jy);
-        const fx = -Math.sin(state.camYaw), fz = -Math.cos(state.camYaw), rx = Math.cos(state.camYaw), rz = -Math.sin(state.camYaw);
-        const mx = fx * (-state.jy) + rx * state.jx, mz = fz * (-state.jy) + rz * state.jx;
-
-        if (mag > 0.08) {
-          state.yaw = Math.atan2(mx, mz);
-          const [nx, nz] = resolveCollisions(state.x + (mx / mag) * 0.52, state.z + (mz / mag) * 0.52, 1.1);
-          state.x = nx; state.z = nz;
-          state.walkT += 0.25;
-        }
-
-        player.position.set(state.x, 0, state.z);
-        player.rotation.y = state.dancing ? state.yaw + Math.sin(state.danceT * 0.5) * 0.55 : state.yaw;
-
-        const u = player.userData;
-        if (state.dancing) {
-          u.armL.rotation.z = 0.8 + Math.sin(state.danceT) * 0.5;
-          u.armR.rotation.z = -0.8 - Math.cos(state.danceT) * 0.5;
-          u.legL.rotation.x = Math.sin(state.danceT * 1.5) * 0.45;
-          u.legR.rotation.x = -Math.sin(state.danceT * 1.5) * 0.45;
-          u.torso.rotation.z = Math.sin(state.danceT) * 0.16;
-        } else {
-          const swing = mag > 0.08 ? Math.sin(state.walkT) * 0.65 : 0;
-          u.armL.rotation.z = 0; u.armR.rotation.z = 0; u.torso.rotation.z = 0;
-          u.legL.rotation.x = -swing; u.legR.rotation.x = swing;
-          u.armL.rotation.x = swing * 0.7;
-          u.armR.rotation.x = state.punchT > 0 ? -1.7 : -swing * 0.7;
-        }
-
-        if (state.privateSession > 0) {
-          camera.position.lerp(new THREE.Vector3(Math.sin(state.danceT * 0.25) * 7.5, 4.2, 6.5), 0.12);
-          camera.lookAt(0, 2.4, STAGE_Z + 2);
-        } else if (state.camMode === 1) {
-          camera.position.lerp(new THREE.Vector3(state.x, 3.85, state.z), 0.35);
-          camera.lookAt(state.x + Math.sin(state.yaw) * 16, 3.2, state.z + Math.cos(state.yaw) * 16);
-        } else {
-          const dist = state.camMode === 2 ? 7 : 11;
-          camera.position.lerp(new THREE.Vector3(state.x + Math.sin(state.camYaw) * dist, 6.2, state.z + Math.cos(state.camYaw) * dist), 0.16);
-          camera.lookAt(state.x, 2.2, state.z);
-        }
-
-        state.vibe = state.dancing ? Math.min(100, state.vibe + 0.04) : Math.max(20, state.vibe - 0.01);
-        const ped = ROSTER[state.heroIdx], w = WEAPONS[state.wepIdx];
-        document.getElementById('moneyEl').textContent = `$${state.money}`;
-        document.getElementById('profileEl').textContent = `${window.__PROFILE__.nick} (${window.__PROFILE__.age} лет)`;
-        document.getElementById('heroEl').textContent = `${ped.name} (${ped.gender === 'F' ? 'Ж' : 'М'}) • ${state.inClub ? 'Клуб' : 'Город'} • ${w.name} (${state.ammo[state.wepIdx]}/${w.mag})`;
-        document.getElementById('hpBar').style.width = `${ped.id === 'admin' ? 100 : state.hp}%`;
-        document.getElementById('vibeBar').style.width = `${state.vibe}%`;
-
-        mctx.fillStyle = '#0f172a'; mctx.fillRect(0, 0, 110, 110);
-        const s = 110 / 640; mctx.fillStyle = '#334155';
-        if (!state.inClub) for (const b of buildings) mctx.fillRect(55 + (b.x - b.w / 2) * s, 55 + (b.z - b.d / 2) * s, b.w * s, b.d * s);
-        mctx.fillStyle = state.inClub ? '#f472b6' : '#34d399';
-        mctx.beginPath(); mctx.arc(55 + state.x * s, 55 + state.z * s, 3.5, 0, Math.PI * 2); mctx.fill();
-
-        renderer.render(scene, camera);
-      }
-      loop();
-    }
-  </script>
-</body>
-</html>
+          g.fillStyle = isFemale ? '#f43f5e' : '#9a5b4a'; g.fillRect(96, 1
